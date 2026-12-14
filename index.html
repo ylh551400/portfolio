@@ -1,1437 +1,392 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lyuhuan Yao — Analytics & AI Tooling</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,700;1,9..144,300;1,9..144,400;1,9..144,700&family=DM+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lyuhuan Yao — Product Ops · Analytics · AI Automation</title>
+<meta name="description" content="Lyuhuan Yao — product operations, analytics and AI automation. Toronto, Canada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
+<!-- cut.css: clip-path shapes of the cut-out headlines (.c0–.c3 = sheet minus letters, .h0–.h3 = letters only) -->
+<link rel="stylesheet" href="cut.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background: linear-gradient(165deg, #F6F5F3 0%, #EDECE9 52%, #E2E1DE 100%);
+    font-family: 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
+    color: #3A3936;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: #3A3936; text-decoration: none; }
+  a:hover { color: #1F1E1C; }
+  p, h1, h2, dl, dd { margin: 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 
-    :root {
-      --bg:        #1c1816;
-      --bg-alt:    #221e1c;
-      --bg-card:   #262220;
-      --bg-sidebar:#262220;
-      --ink:       #f0ebe5;
-      --ink-soft:  #c8bfb6;
-      --ink-mute:  #887f78;
-      --ink-faint: #504844;
-      --rule:      rgba(240,235,229,0.10);
-      --rule-soft: rgba(240,235,229,0.06);
-      --accent:        oklch(0.68 0.18 20);
-      --accent-tint:   oklch(0.24 0.08 20);
-      --accent-ink:    oklch(0.82 0.18 20);
-      --mono: 'DM Mono', ui-monospace, monospace;
-      --sans: 'Inter', -apple-system, sans-serif;
-      --serif: 'Fraunces', Georgia, serif;
-    }
+  /* ── Stage: designed at 1440×900, scaled to fit the window ── */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1440px; height: 900px;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+    overflow: hidden;
+    background: linear-gradient(165deg, #F6F5F3 0%, #EDECE9 52%, #E2E1DE 100%);
+  }
+  #stack { position: absolute; left: 48px; top: 44px; width: 1280px; height: 760px; z-index: 5; }
+  .L { position: absolute; inset: 0; }
 
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--ink);
-      -webkit-font-smoothing: antialiased;
-    }
+  /* ── One sheet ── */
+  .sheet { position: absolute; inset: 0; transition: transform 1.5s cubic-bezier(.72,0,.16,1); }
+  .par   { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.2,.7,.3,1); }
 
-    /* ── Layout ── */
-    .layout { display: block; min-height: 100vh; }
-    .main   { flex: 1; }
+  /* shadow the sheet casts on the one below (holes let light through) */
+  .shadow { position: absolute; inset: 0; transform: translate(14px, 20px); filter: blur(18px); }
+  .shadow > div { background: rgba(52,51,48,0.17); }
 
-    /* ── Top Nav ── */
-    .top-nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
-      height: 56px;
-      background: var(--bg);
-      border-bottom: 1px solid var(--rule);
-      display: flex; align-items: center;
-      padding: 0 1.5rem;
-      justify-content: space-between;
-    }
-    .top-nav-links {
-      display: flex; gap: 0.25rem; align-items: center;
-    }
-    .top-nav-link {
-      font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em;
-      color: var(--ink-mute); text-decoration: none;
-      padding: 0.4rem 0.85rem; border-radius: 2px;
-      transition: color 0.15s, background 0.15s;
-      position: relative;
-    }
-    .top-nav-link:hover { color: var(--ink); background: var(--rule-soft); }
-    .top-nav-link.active { color: var(--accent-ink); font-weight: 500; }
-    .top-nav-right {
-      display: flex; align-items: center; gap: 1.5rem;
-    }
-    .top-nav-ext {
-      font-family: var(--mono); font-size: 0.68rem;
-      color: var(--ink-mute); text-decoration: none; transition: color 0.15s;
-    }
-    .top-nav-icon {
-      color: var(--ink-mute); text-decoration: none;
-      display: flex; align-items: center;
-      transition: color 0.15s;
-    }
-    .top-nav-icon:hover { color: var(--accent-ink); }
-    .top-nav-ext:hover { color: var(--accent-ink); }
-    .top-nav-ext-tag {
-      font-size: 0.78rem;
-      border: 1px solid currentColor;
-      padding: 0.25rem 0.65rem;
-      border-radius: 2px;
-    }
-    .dot {
-      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-      background: oklch(0.62 0.14 145);
-      box-shadow: 0 0 0 3px oklch(0.62 0.14 145 / 0.2);
-      animation: pulse 2.5s ease-in-out infinite;
-      margin-right: 0.35rem; vertical-align: middle;
-    }
-    @keyframes pulse {
-      0%,100% { box-shadow: 0 0 0 3px oklch(0.62 0.14 145/0.15); }
-      50%      { box-shadow: 0 0 0 5px oklch(0.62 0.14 145/0.05); }
-    }
+  /* frosted acrylic surface */
+  .glass {
+    -webkit-backdrop-filter: blur(14px) saturate(.85);
+    backdrop-filter: blur(14px) saturate(.85);
+    background: linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(248,247,245,0.56) 55%, rgba(255,255,255,0.68) 100%);
+  }
+  /* soft highlight that follows the pointer */
+  .spec { background: radial-gradient(900px circle at var(--lx, 28%) var(--ly, 18%), rgba(255,255,255,0.5), rgba(255,255,255,0) 60%); }
+  /* static gloss bands */
+  .sheen { background: linear-gradient(118deg, rgba(255,255,255,0) 14%, rgba(255,255,255,0.34) 27%, rgba(255,255,255,0.1) 33%, rgba(255,255,255,0) 44%, rgba(255,255,255,0) 64%, rgba(255,255,255,0.22) 70%, rgba(255,255,255,0) 76%); }
 
-    /* ════════════════════════════════════
-       HERO
-    ════════════════════════════════════ */
-    .hero {
-      min-height: 100vh;
-      padding: 5.5rem 4rem 0;
-      display: flex; flex-direction: column;
-      position: relative; overflow: hidden;
-      background: var(--bg);
-    }
+  /* inside the cut-out letters */
+  .hole-blur {            /* what you see through the letters is slightly out of focus */
+    -webkit-backdrop-filter: blur(3.5px);
+    backdrop-filter: blur(3.5px);
+    background: rgba(238,237,234,0.16);
+  }
+  .hole-shadow { filter: blur(6px); }                     /* shadow of the cut edge on the layer below */
+  .hole-shadow > div { transform: translate(12px, 16px); background: rgba(46,44,41,0.26); }
+  .hole-wall { filter: blur(1.2px); }                      /* polished inner wall of the cut */
+  .hole-wall > div { transform: translate(-6px, -7px); background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(234,233,230,0.6)); }
+  .lip-hi { transform: translate(-2px, -2px); background: #fff; }               /* bright rim on the lit edge */
+  .lip-lo { transform: translate(1.2px, 1.5px); background: rgba(70,69,66,0.2); } /* fine dark line on the far edge */
 
-    /* Top name block */
-    .hero-name-top {
-      font-family: var(--serif);
-      font-size: clamp(5rem, 18vw, 22rem);
-      font-weight: 300;
-      letter-spacing: -0.045em;
-      line-height: 0.88;
-      user-select: none;
-    }
+  /* sheet edge + visible thickness */
+  .edge {
+    border-radius: 16px; border: 1px solid rgba(255,255,255,0.95); pointer-events: none;
+    box-shadow: inset 0 1px 0 #fff, inset 1px 0 0 rgba(255,255,255,0.7), inset 0 0 0 1px rgba(255,255,255,0.25),
+                1px 1px 0 rgba(255,255,255,0.95), 2px 2px 0 rgba(196,195,191,0.65), 3px 3px 0 rgba(255,255,255,0.75), 4px 5px 0 rgba(188,187,183,0.35);
+  }
+  .edge-plain { border-radius: 16px; pointer-events: none; box-shadow: 1px 1px 0 rgba(206,205,201,0.7), 3px 3px 0 rgba(255,255,255,0.45); }
 
-    /* Middle row: statement col left, YAO. right — both TOP-aligned to LYUHUAN bottom */
-    .hero-middle-row {
-      flex: 1;
-      display: flex;
-      align-items: flex-start;
-      gap: 2rem;
-    }
-    .hero-statement-col {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
+  /* ── Page content ── */
+  .content { position: absolute; left: 64px; right: 64px; }
+  .tagline { position: absolute; left: 64px; top: 618px; display: flex; flex-direction: column; gap: 18px; }
+  .tagline p { font-size: 15px; font-weight: 400; letter-spacing: 0.32em; color: #4E4D49; }
+  .tagline span { width: 56px; height: 1px; background: #8E8D89; }
 
-    /* Statement */
-    .hero-statement-block {
-      font-family: var(--serif);
-      font-size: clamp(2.2rem, 5.5vw, 7rem);
-      font-style: italic;
-      font-weight: 300;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-      text-wrap: pretty;
-    }
-    .hero-statement-block .hl {
-      font-style: italic;
-      color: var(--accent-ink);
-      font-weight: 400;
-    }
+  .lead { font-size: 21px; line-height: 1.55; font-weight: 300; text-wrap: pretty; }
+  .rule-row { border-top: 1px solid rgba(62,61,58,0.16); }
+  .label { font-size: 12px; letter-spacing: 0.2em; color: #5C5B57; }
 
-    /* Bottom name — right side of middle row, SAME size as top */
-    .hero-name-bot {
-      font-family: var(--serif);
-      font-size: clamp(5rem, 18vw, 22rem);
-      font-weight: 300;
-      letter-spacing: -0.045em;
-      line-height: 0.88;
-      flex-shrink: 0;        /* never compress */
-      user-select: none;
-    }
-    .hero-name-bot em { font-style: italic; color: var(--accent-ink); font-weight: 300; }
+  .about-grid { top: 432px; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 72px; }
+  .about-grid dl { display: flex; flex-direction: column; font-size: 15px; border-bottom: 1px solid rgba(62,61,58,0.16); }
+  .about-grid dl > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 48px; }
 
-    /* Tags — inside statement col, directly below statement */
-    .hero-tags {
-      display: flex; flex-wrap: wrap;
-      gap: 0.4rem 0;
-      padding-bottom: 1rem;
-      margin-top: 1.5rem;
-    }
-    .hero-tag {
-      font-family: var(--mono); font-size: 0.78rem;
-      color: var(--ink-mute); letter-spacing: 0.06em;
-      background: none; border: none; padding: 0;
-    }
-    .hero-tags .sep { color: var(--ink-faint); display: flex; align-items: center; padding: 0 0.15rem; font-size: 0.65rem; }
+  .works { top: 392px; display: flex; flex-direction: column; gap: 18px; }
+  .works .intro { font-size: 19px; line-height: 1.45; font-weight: 300; }
+  .works-list { display: flex; flex-direction: column; border-bottom: 1px solid rgba(62,61,58,0.16); }
+  .work {
+    display: grid; grid-template-columns: 56px minmax(0, 0.9fr) minmax(0, 1.6fr) 16px; gap: 24px; align-items: center;
+    min-height: 44px; padding: 4px 0; transition: background .3s ease;
+  }
+  .work:hover { background: rgba(255,255,255,0.35); }
+  .work .num { font-size: 13px; letter-spacing: 0.2em; color: #5C5B57; }
+  .work .name { font-size: 17px; font-weight: 400; }
+  .work .desc { font-size: 15px; line-height: 1.4; letter-spacing: 0.01em; color: #4E4D49; }
+  .work svg { opacity: .45; transition: opacity .3s ease, transform .3s ease; }
+  .work:hover svg { opacity: .9; transform: translate(2px, -2px); }
 
-    /* Timeline — no border */
-    .hero-timeline {
-      padding: 2rem 0 0;
-      position: relative;
-    }
-    .tl-label-top {
-      font-family: var(--mono); font-size: 0.62rem;
-      text-transform: uppercase; letter-spacing: 0.14em;
-      color: var(--ink-faint); margin-bottom: 1.75rem;
-    }
-    .tl-track {
-      display: flex; align-items: center;
-      gap: 0; width: 100%;
-      padding-bottom: 3.5rem;
-      position: relative;
-    }
-    .tl-node {
-      display: flex; flex-direction: column; align-items: center;
-      position: relative; flex-shrink: 0; cursor: pointer;
-    }
-    .tl-dot {
-      width: 12px; height: 12px; border-radius: 50%;
-      background: var(--bg);
-      border: 2px solid var(--ink-faint);
-      transition: border-color 0.4s, background 0.4s, box-shadow 0.4s;
-      position: relative; z-index: 2;
-    }
-    .tl-node.lit .tl-dot {
-      border-color: var(--accent-ink);
-      background: var(--accent-ink);
-      box-shadow: 0 0 0 4px oklch(0.60 0.10 45 / 0.2);
-    }
-    .tl-node-labels {
-      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center;
-      white-space: nowrap;
-    }
-    .tl-year {
-      font-family: var(--mono); font-size: 0.78rem;
-      color: var(--ink-faint); font-weight: 500;
-    }
-    .tl-role {
-      font-family: var(--sans); font-size: 0.72rem;
-      color: var(--ink-mute); text-align: center;
-      position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
-      white-space: nowrap;
-      pointer-events: none;
-    }
+  .contact { top: 432px; display: flex; flex-direction: column; gap: 28px; }
+  .contact .email { font-size: 46px; font-weight: 300; letter-spacing: 0.01em; }
+  .contact .rule { height: 1px; background: rgba(62,61,58,0.18); }
+  .contact .links { display: flex; gap: 48px; align-items: center; font-size: 16px; letter-spacing: 0.04em; }
+  .contact .links a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
 
-    /* Segment lines */
-    /* Proportional segment lengths: time-based */
-    #tls0 { flex: 4; } /* 2019–2023 = 4 yr, longest */
-    #tls1 { flex: 2; } /* 2023–2025 = 2 yr */
-    #tls2 { flex: 1; } /* 2025–now  ≈ 1 yr, shortest */
+  /* ── Persistent chrome ── */
+  .btn {
+    appearance: none; -webkit-appearance: none; border: 0; background: none; padding: 0; margin: 0;
+    font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn:disabled { opacity: .32; cursor: default; }
+  .btn:focus-visible, a:focus-visible { outline: 1px solid #3A3936; outline-offset: 4px; border-radius: 4px; }
+  header { position: absolute; left: 104px; right: 168px; top: 74px; height: 44px; display: flex; align-items: center; justify-content: space-between; z-index: 50; }
+  nav { display: flex; gap: 40px; align-items: center; }
+  .nav-btn { position: relative; height: 44px; font-size: 16px; font-weight: 300; letter-spacing: 0.03em; }
+  .nav-btn::after { content: ""; position: absolute; left: 0; bottom: 8px; height: 1px; width: 0; background: #3A3936; transition: width .6s ease; }
+  .nav-btn.active::after { width: 100%; }
+  footer { position: absolute; left: 112px; right: 168px; top: 726px; height: 44px; display: flex; align-items: center; justify-content: space-between; z-index: 50; }
+  .scroll-btn { gap: 14px; height: 44px; font-size: 14px; letter-spacing: 0.06em; color: #4E4D49; }
+  .pager { display: flex; align-items: center; gap: 8px; }
+  .pager .btn { width: 44px; height: 44px; }
+  .counter { min-width: 76px; text-align: center; font-size: 15px; font-weight: 300; letter-spacing: 0.2em; }
 
-    .tl-seg {
-      flex: 1; height: 2px;
-      background: var(--rule);
-      position: relative; min-width: 60px;
-      overflow: hidden;
-    }
-    .tl-seg-fill {
-      position: absolute; inset: 0;
-      background: var(--accent-ink);
-      transform-origin: left;
-      transform: scaleX(0);
-      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-    .tl-seg.lit .tl-seg-fill { transform: scaleX(1); }
-    .tl-seg-label {
-      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
-      font-family: var(--mono); font-size: 0.6rem;
-      color: var(--ink-faint); white-space: nowrap;
-      transition: color 0.4s;
-    }
-    .tl-seg.lit .tl-seg-label { color: var(--ink-mute); }
-
-    /* Traveling dot */
-    .tl-cursor {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--accent-ink);
-      box-shadow: 0 0 0 4px oklch(0.60 0.10 45 / 0.25),
-                  0 0 14px 6px oklch(0.60 0.10 45 / 0.35);
-      z-index: 10; pointer-events: none;
-      left: 0;
-      opacity: 0;
-    }
-    .hero-timeline.animated .tl-cursor {
-      animation: cursorGlow 0.3s 0.3s ease forwards,
-                 cursorMove 3.2s 0.3s cubic-bezier(0.4,0,0.2,1) forwards;
-    }
-    @keyframes cursorGlow {
-      to { opacity: 1; }
-    }
-    /* Cursor travels across proportional track: nodes at ~0%, ~57%, ~80%, ~100% */
-    @keyframes cursorMove {
-      0%   { left: 0%; }
-      10%  { left: 0%; }
-      40%  { left: 57%; }
-      50%  { left: 57%; }
-      68%  { left: 80%; }
-      78%  { left: 80%; }
-      100% { left: calc(100% - 10px); opacity: 0; }
-    }
-
-    /* Sequential node + segment lighting via CSS with delays */
-    .hero-timeline.animated #tln0 .tl-dot {
-      animation: dotLit 0.45s 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
-    }
-    .hero-timeline.animated #tls0 .tl-seg-fill {
-      animation: segGrow 1.1s 0.65s ease-out both; /* 4yr = longer duration */
-    }
-    .hero-timeline.animated #tln1 .tl-dot {
-      animation: dotLit 0.45s 1.75s cubic-bezier(0.34,1.56,0.64,1) both;
-    }
-    .hero-timeline.animated #tls1 .tl-seg-fill {
-      animation: segGrow 0.55s 2.0s ease-out both;
-    }
-    .hero-timeline.animated #tln2 .tl-dot {
-      animation: dotLit 0.45s 2.55s cubic-bezier(0.34,1.56,0.64,1) both;
-    }
-    .hero-timeline.animated #tls2 .tl-seg-fill {
-      animation: segGrow 0.35s 2.8s ease-out both; /* 1yr = short */
-    }
-    .hero-timeline.animated #tlNow {
-      animation: nowAppear 0.4s 3.15s ease both;
-    }
-    @keyframes dotLit {
-      0%   { transform: scale(0.4); border-color: var(--ink-faint); background: var(--bg); box-shadow: none; }
-      60%  { transform: scale(1.3); border-color: var(--accent-ink); background: var(--accent-ink); box-shadow: 0 0 0 5px oklch(0.60 0.10 45 / 0.3); }
-      100% { transform: scale(1);   border-color: var(--accent-ink); background: var(--accent-ink); box-shadow: 0 0 0 3px oklch(0.60 0.10 45 / 0.15); }
-    }
-    @keyframes segGrow {
-      from { transform: scaleX(0); }
-      to   { transform: scaleX(1); }
-    }
-    @keyframes nowAppear {
-      from { opacity: 0; transform: translateX(-6px); }
-      to   { opacity: 1; transform: translateX(0); }
-    }
-
-    /* Year/role labels appear alongside node */
-    .hero-timeline.animated #tln0 .tl-year { animation: labelInYear 0.35s 0.55s ease both; }
-    .hero-timeline.animated #tln0 .tl-role { animation: labelInRole 0.35s 0.65s ease both; }
-    .hero-timeline.animated #tln1 .tl-year { animation: labelInYear 0.35s 1.85s ease both; }
-    .hero-timeline.animated #tln1 .tl-role { animation: labelInRole 0.35s 1.95s ease both; }
-    .hero-timeline.animated #tln2 .tl-year { animation: labelInYear 0.35s 2.65s ease both; }
-    .hero-timeline.animated #tln2 .tl-role { animation: labelInRole 0.35s 2.75s ease both; }
-    @keyframes labelInYear {
-      from { opacity: 0; transform: translateX(-50%) translateY(4px); }
-      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
-    @keyframes labelInRole {
-      from { opacity: 0; transform: translateX(-50%) translateY(4px); }
-      to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
-
-    /* After animation: roles fade out, reappear on node hover */
-    .hero-timeline.done .tl-role {
-      opacity: 0;
-      transition: opacity 0.6s ease;
-    }
-    .hero-timeline.done .tl-node:hover .tl-role {
-      opacity: 1;
-      transition: opacity 0.2s ease;
-    }
-    /* Keep labels invisible until animated */
-    .tl-year, .tl-role { opacity: 0; }
-    .tl-now { opacity: 0; }
-    .tl-now-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: var(--accent-ink);
-      animation: nowPulse 2s ease-in-out infinite;
-    }
-    @keyframes nowPulse {
-      0%,100% { box-shadow: 0 0 0 0 oklch(0.38 0.09 45 / 0.4); }
-      50%      { box-shadow: 0 0 0 6px oklch(0.38 0.09 45 / 0); }
-    }
-    .tl-seg-arrow {
-      flex: 1; height: 2px;
-      background: var(--rule);
-      min-width: 60px; position: relative; overflow: hidden;
-    }
-    .tl-seg-arrow .tl-seg-fill { background: var(--accent-ink); }
-    .tl-seg-arrow::after {
-      content: '';
-      position: absolute; right: -1px; top: 50%; transform: translateY(-50%);
-      border-left: 7px solid var(--accent-ink);
-      border-top: 4px solid transparent; border-bottom: 4px solid transparent;
-      opacity: 0; transition: opacity 0.4s;
-      z-index: 3;
-    }
-    .tl-seg-arrow.lit::after { opacity: 1; }
-
-    /* scroll hint */
-    .hero-scroll-hint {
-      position: absolute; bottom: 1.5rem; right: 5rem;
-      font-family: var(--mono); font-size: 0.6rem;
-      color: var(--ink-faint); letter-spacing: 0.14em; text-transform: uppercase;
-      display: flex; align-items: center; gap: 0.5rem;
-    }
-    .hero-scroll-hint .line { width: 32px; height: 1px; background: var(--ink-faint); }
-
-    /* ════════════════════════════════════
-       ABOUT
-    ════════════════════════════════════ */
-    .about-section {
-      min-height: 100vh;
-      background: var(--bg-alt);
-    }
-    .about-layout {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 0;
-      min-height: 100vh;
-    }
-    .about-left {
-      padding: 5rem 4rem 5rem 5rem;
-      display: flex; flex-direction: column;
-      border-right: 1px solid var(--rule);
-    }
-    .about-right {
-      opacity: 0.55;
-      padding: 5rem 3.5rem;
-      position: sticky;
-      top: 56px;
-      height: calc(100vh - 56px);
-      overflow-y: auto;
-    }
-    .about-eyebrow {
-      font-family: var(--mono); font-size: 0.62rem;
-      text-transform: uppercase; letter-spacing: 0.14em;
-      color: var(--ink-mute); margin-bottom: 1.5rem;
-    }
-    .about-big-title {
-      font-family: var(--serif);
-      font-size: clamp(4rem, 9vw, 10rem);
-      font-weight: 300; letter-spacing: -0.04em;
-      line-height: 0.88; margin-bottom: 3.5rem;
-    }
-    .about-big-title em { font-style: italic; color: var(--accent-ink); }
-
-    /* Question labels */
-    .qa-labels-list {
-      display: flex; flex-direction: column;
-      gap: 0; border-top: 1px solid var(--rule);
-    }
-    .qa-item { display: flex; flex-direction: column; }
-    .qa-label-btn {
-      display: flex; align-items: baseline; gap: 1.2rem;
-      background: none; border: none; border-bottom: 1px solid var(--rule-soft);
-      padding: 0.9rem 0;
-      text-align: left; cursor: pointer; width: 100%;
-      transition: padding 0.4s ease, padding-left 0.2s ease;
-    }
-    /* Compress non-active when list has active */
-    .qa-labels-list.has-active .qa-label-btn:not(.active) {
-      padding: 0.35rem 0;
-    }
-    .qa-label-btn:hover { padding-left: 0.5rem; }
-    .qa-label-btn.active { padding-left: 0.5rem; }
-
-    .qa-lnum {
-      font-family: var(--mono); font-size: 0.6rem;
-      color: var(--ink-faint); flex-shrink: 0;
-      transition: color 0.3s, opacity 0.4s;
-    }
-    .qa-label-btn.active .qa-lnum { color: var(--accent-ink); }
-    .qa-labels-list.has-active .qa-label-btn:not(.active) .qa-lnum { opacity: 0.35; }
-
-    .qa-ltext {
-      font-family: var(--serif);
-      font-size: clamp(1rem, 1.5vw, 1.6rem);
-      font-weight: 400; color: var(--ink-mute);
-      line-height: 1.2; letter-spacing: -0.01em;
-      transition: color 0.3s, font-size 0.4s ease, opacity 0.4s;
-    }
-    .qa-label-btn:hover .qa-ltext { color: var(--ink); }
-    .qa-label-btn.active .qa-ltext { color: var(--ink); font-style: italic; }
-    /* Compress text of non-active labels */
-    .qa-labels-list.has-active .qa-label-btn:not(.active) .qa-ltext {
-      font-size: clamp(0.7rem, 1vw, 1rem);
-      color: var(--ink-faint);
-      opacity: 0.65;
-    }
-
-    /* Inline answer — expands between clicked Q and next Q */
-    .qa-inline-answer {
-      max-height: 0; overflow: hidden;
-      transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-                  padding 0.5s ease;
-      padding: 0 0 0 0;
-      font-family: var(--serif);
-      font-size: clamp(1.5rem, 2.6vw, 3rem);
-      font-style: italic; font-weight: 300;
-      line-height: 1.25; letter-spacing: -0.02em;
-      color: var(--ink); text-wrap: pretty;
-      border-bottom: 1px solid transparent;
-    }
-    .qa-inline-answer.open {
-      max-height: 300px;
-      padding: 1.5rem 0 2rem 2rem;
-      border-bottom-color: var(--rule-soft);
-    }
-    .qa-inline-answer .hl { color: var(--accent-ink); font-weight: 400; }
-    .qa-inline-answer code {
-      font-family: var(--mono); font-size: 0.75em;
-      background: var(--accent-tint); color: var(--accent-ink);
-      padding: 1px 5px; border-radius: 2px;
-    }
-
-    /* Skills right panel */
-    .about-skills-label {
-      font-family: var(--mono); font-size: 0.65rem;
-      text-transform: uppercase; letter-spacing: 0.12em;
-      color: var(--ink-mute); margin-bottom: 1.25rem; font-weight: 500;
-    }
-    .skill-item {
-      padding: 0.7rem 0;
-      border-bottom: 1px solid var(--rule-soft);
-      display: grid; grid-template-columns: 1fr auto;
-      gap: 0.4rem; align-items: start;
-    }
-    .skill-item:last-child { border-bottom: none; }
-    .skill-item-title { font-size: 0.88rem; font-weight: 500; color: var(--ink); }
-    .skill-item-desc { font-size: 0.75rem; color: var(--ink-mute); line-height: 1.4; grid-column: 1 / -1; margin-top: 0.1rem; }
-    .skill-rating { display: flex; gap: 3px; align-items: center; padding-top: 0.2rem; }
-    .skill-dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--rule); transition: background 0.4s ease;
-    }
-    .skill-dot.filled { background: var(--accent-ink); }
-    .about-right.in-view .skill-dot.filled {
-      animation: dotPop 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
-    }
-    @keyframes dotPop {
-      0%   { transform: scale(0); }
-      100% { transform: scale(1); }
-    }
-
-    /* QA Cards Grid */
-    .qa-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--rule);
-      border: 1px solid var(--rule);
-      border-radius: 4px;
-      overflow: hidden;
-      margin-bottom: 4rem;
-    }
-    .qa-card {
-      background: var(--bg-card);
-      padding: 0.9rem 1.1rem;
-      cursor: pointer;
-      transition: background 0.15s;
-      display: flex; flex-direction: column;
-      position: relative; overflow: hidden;
-    }
-    .qa-card-empty { cursor: default; pointer-events: none; opacity: 0.2; }
-    .qa-card::after {
-      content: '';
-      position: absolute; bottom: 0; left: 0; right: 0;
-      height: 2px; background: var(--accent);
-      transform: scaleX(0); transform-origin: left;
-      transition: transform 0.3s ease;
-    }
-    .qa-card.open::after { transform: scaleX(1); }
-    .qa-card:hover { background: var(--bg-alt); }
-    .qa-card.open { background: var(--bg-alt); }
-
-    .qa-card-num {
-      font-family: var(--mono); font-size: 0.56rem;
-      color: var(--accent-ink); margin-bottom: 0.35rem; letter-spacing: 0.05em;
-    }
-    .qa-card-q {
-      font-family: var(--sans); font-size: 0.8rem;
-      font-weight: 500; color: var(--ink);
-      line-height: 1.3; flex: 1;
-    }
-    .qa-card-toggle {
-      margin-top: 0.65rem;
-      font-family: var(--mono); font-size: 0.56rem;
-      color: var(--ink-faint); letter-spacing: 0.06em;
-      display: flex; align-items: center; gap: 0.35rem;
-      transition: color 0.2s;
-    }
-    .qa-card:hover .qa-card-toggle,
-    .qa-card.open .qa-card-toggle { color: var(--accent-ink); }
-    .qa-card-toggle .caret {
-      display: inline-block; transition: transform 0.25s; font-style: normal;
-    }
-    .qa-card.open .qa-card-toggle .caret { transform: rotate(90deg); }
-
-    /* Answer panel — bigger, with typing effect */
-    .qa-answer-panel {
-      grid-column: 1 / -1;
-      background: var(--bg);
-      border-top: 1px solid var(--rule);
-      max-height: 0; overflow: hidden;
-      transition: max-height 0.45s cubic-bezier(0.4, 0, 0.2, 1),
-                  padding 0.45s ease;
-      padding: 0 2rem;
-    }
-    .qa-answer-panel.open {
-      max-height: 320px;
-      padding: 2rem 2rem;
-    }
-    .qa-answer-q {
-      font-family: var(--mono); font-size: 0.62rem;
-      color: var(--accent-ink); text-transform: uppercase;
-      letter-spacing: 0.1em; margin-bottom: 1rem;
-    }
-    .qa-answer-text {
-      font-family: var(--serif); font-size: clamp(1.4rem, 2.2vw, 2.4rem);
-      font-style: italic; font-weight: 300;
-      color: var(--ink); line-height: 1.35;
-      max-width: 820px; text-wrap: pretty;
-      letter-spacing: -0.01em;
-    }
-    .qa-answer-text .hl { color: var(--accent-ink); font-weight: 400; }
-    .qa-answer-text code {
-      font-family: var(--mono); font-size: 0.75em;
-      background: var(--accent-tint); color: var(--accent-ink);
-      padding: 1px 5px; border-radius: 2px;
-    }
-    /* Typing cursor */
-    .qa-type-cursor {
-      display: inline-block; width: 2px; height: 1em;
-      background: var(--accent-ink); vertical-align: -0.1em;
-      margin-left: 2px;
-      animation: cursorBlink 0.75s steps(1) infinite;
-    }
-    @keyframes cursorBlink { 50% { opacity: 0; } }
-
-    /* Skills Grid */
-    .skills-grid {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 3rem; padding-top: 1.5rem;
-      border-top: 1px solid var(--rule);
-    }
-    .skills-column h3 {
-      font-family: var(--mono); font-size: 0.65rem;
-      text-transform: uppercase; letter-spacing: 0.12em;
-      color: var(--ink-mute); margin-bottom: 1.25rem; font-weight: 500;
-    }
-    .skills-column h3::before { content: attr(data-num); color: var(--accent-ink); margin-right: 0.5rem; }
-    .skill-item {
-      padding: 0.75rem 0;
-      border-bottom: 1px solid var(--rule-soft);
-      display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: start;
-    }
-    .skill-item:last-child { border-bottom: none; }
-    .skill-item-title { font-size: 0.92rem; font-weight: 500; color: var(--ink); }
-    .skill-item-desc  { font-size: 0.8rem; color: var(--ink-mute); line-height: 1.4; grid-column: 1 / -1; margin-top: 0.15rem; }
-    .skill-rating {
-      display: flex; gap: 4px; align-items: center; padding-top: 0.2rem;
-    }
-    .skill-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--rule);
-      transition: background 0.4s ease;
-    }
-    .skill-dot.filled { background: var(--accent-ink); }
-    .skills-grid.in-view .skill-dot.filled {
-      animation: dotPop 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
-    }
-    @keyframes dotPop {
-      0%   { transform: scale(0); }
-      100% { transform: scale(1); }
-    }
-
-    /* ════════════════════════════════════
-       PROJECTS — Stacked Cards
-    ════════════════════════════════════ */
-    .proj-section {
-      min-height: 100vh;
-      padding: 5.5rem 5rem;
-      background: var(--bg);
-      display: flex; flex-direction: column;
-    }
-    .proj-section-header {
-      display: flex; align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 3rem; flex-wrap: wrap; gap: 1rem;
-    }
-    .proj-eyebrow {
-      font-family: var(--mono); font-size: 0.62rem;
-      text-transform: uppercase; letter-spacing: 0.14em;
-      color: var(--ink-mute); width: 100%;
-    }
-    .proj-section-title {
-      font-family: var(--serif);
-      font-size: clamp(2rem, 4vw, 4.5rem);
-      font-weight: 300; letter-spacing: -0.03em; line-height: 1;
-    }
-    .proj-section-title em { font-style: italic; color: var(--accent-ink); }
-    .proj-section-sub {
-      font-family: var(--serif); font-size: 15px;
-      color: var(--ink-faint); line-height: 1.5;
-      flex: 1; margin-top: 0.5rem;
-      letter-spacing: 0.01em;
-    }
-    .proj-counter {
-      font-family: var(--mono); font-size: 1rem;
-      color: var(--ink-mute); letter-spacing: 0.04em;
-      align-self: flex-end; flex-shrink: 0;
-    }
-    .proj-counter span { color: var(--ink); font-weight: 500; }
-    .proj-sub-row {
-      display: flex; align-items: baseline;
-      justify-content: space-between;
-      width: 100%; gap: 1rem;
-    }
-
-    /* Stack */
-    .proj-stack-arena {
-      flex: 1; display: flex; align-items: center; justify-content: center;
-      perspective: 1200px;
-    }
-    .proj-stack {
-      position: relative;
-      width: min(660px, 90vw);
-      height: 360px;
-      cursor: pointer;
-    }
-    .proj-card-s {
-      position: absolute; inset: 0;
-      border-radius: 10px;
-      background: var(--bg-card);
-      border: 1px solid var(--rule);
-      transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1),
-                  opacity 0.55s ease,
-                  box-shadow 0.55s ease;
-      cursor: pointer;
-      overflow: hidden;
-    }
-    .proj-card-s-inner {
-      padding: 2.5rem 2.75rem;
-      height: 100%; display: flex; flex-direction: column;
-    }
-    .proj-card-s-top {
-      display: flex; align-items: center; gap: 1rem;
-      margin-bottom: 1.25rem; flex-wrap: wrap;
-    }
-    .proj-card-s-num {
-      font-family: var(--mono); font-size: 0.68rem;
-      color: var(--accent-ink); letter-spacing: 0.08em; flex-shrink: 0;
-    }
-    .proj-card-s-tags {
-      display: flex; flex-wrap: wrap; gap: 0.35rem;
-    }
-    .proj-card-s-tag {
-      font-family: var(--mono); font-size: 0.65rem;
-      color: var(--ink-mute); letter-spacing: 0.04em;
-    }
-    .proj-card-s-tags { gap: 0.6rem; }
-    .proj-card-s-title {
-      font-family: var(--serif);
-      font-size: clamp(1.6rem, 2.5vw, 2.4rem);
-      font-weight: 400; letter-spacing: -0.02em; line-height: 1.1;
-      margin-bottom: 1rem;
-    }
-    .proj-card-s-desc {
-      font-family: var(--serif); font-size: 16.2px; color: var(--ink-soft);
-      line-height: 1.65; flex: 1; text-wrap: pretty;
-    }
-    .proj-card-s-link {
-      display: inline-block; margin-top: 1.25rem;
-      align-self: flex-start;
-      font-family: var(--mono); font-size: 0.85rem;
-      color: var(--accent-ink); text-decoration: none;
-      letter-spacing: 0.04em;
-      border: 1px solid var(--accent-ink);
-      padding: 0.35rem 0.85rem;
-      border-radius: 2px;
-      transition: background 0.15s, color 0.15s;
-    }
-    .proj-card-s-link:hover { background: var(--accent-tint); }
-
-    /* Nav */
-    .proj-nav {
-      display: flex; gap: 0.75rem; align-items: center;
-      margin-top: 2rem; justify-content: center;
-    }
-    .proj-nav-btn {
-      background: none; border: 1px solid var(--rule);
-      border-radius: 2px; padding: 0.45rem 1rem;
-      font-family: var(--mono); font-size: 0.72rem;
-      color: var(--ink-mute); cursor: pointer;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-    .proj-nav-btn:hover { color: var(--ink); border-color: var(--ink-mute); background: var(--rule-soft); }
-    .proj-nav-hint {
-      font-family: var(--mono); font-size: 0.6rem;
-      color: var(--ink-faint); margin-left: 0.5rem;
-    }
-
-    /* ════════════════════════════════════
-       CONTACT
-    ════════════════════════════════════ */
-    .contact-section {
-      padding: 7rem 5rem;
-      background: var(--bg-alt);
-    }
-    .contact-big {
-      font-family: var(--serif);
-      font-size: clamp(5rem, 10vw, 10rem);
-      font-weight: 300; letter-spacing: -0.04em;
-      line-height: 0.88;
-    }
-    .contact-big em { font-style: italic; color: var(--accent-ink); }
-    .contact-links {
-      margin-top: 4rem;
-      border-top: 1px solid var(--rule);
-    }
-    .contact-link-row {
-      display: flex; align-items: baseline; gap: 1rem;
-      padding: 1.1rem 0;
-      border-bottom: 1px solid var(--rule);
-      text-decoration: none; color: var(--ink);
-      transition: padding-left 0.25s ease;
-      position: relative; overflow: hidden;
-    }
-    .contact-link-row::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: var(--accent-tint);
-      transform: translateX(-101%);
-      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      z-index: 0;
-    }
-    .contact-link-row:hover::before { transform: translateX(0); }
-    .contact-link-row:hover { padding-left: 1rem; }
-    .contact-link-row > * { position: relative; z-index: 1; }
-    .contact-method {
-      font-family: var(--mono); font-size: 0.65rem;
-      color: var(--ink-mute); text-transform: uppercase;
-      letter-spacing: 0.1em; width: 70px; flex-shrink: 0;
-    }
-    .contact-value { font-size: 1rem; flex: 1; }
-    .contact-arrow {
-      font-family: var(--mono); font-size: 0.8rem;
-      color: var(--ink-faint);
-      transition: transform 0.25s, color 0.25s;
-    }
-    .contact-link-row:hover .contact-arrow {
-      transform: translate(4px, -2px); color: var(--accent-ink);
-    }
-
-    .contact-footer-note {
-      margin-top: 3rem;
-      font-family: var(--mono); font-size: 0.65rem;
-      color: var(--ink-faint); display: flex; gap: 2rem; flex-wrap: wrap;
-    }
-
-    /* ── Utilities ── */
-    .fade-up {
-      opacity: 0; transform: translateY(16px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
-    }
-    .fade-up.in { opacity: 1; transform: none; }
-
-    /* ── Cursor light ── */
-    .cursor-light {
-      position: fixed;
-      pointer-events: none;
-      z-index: 1;
-      width: 700px; height: 700px;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(circle,
-        oklch(0.68 0.18 20 / 0.07) 0%,
-        oklch(0.68 0.18 20 / 0.03) 45%,
-        transparent 70%
-      );
-    }
-
-    @media (max-width: 900px) {
-      .sidebar { width: 100%; height: auto; position: relative; padding: 1rem 1.5rem; flex-direction: row; align-items: center; flex-wrap: wrap; }
-      .nav-section, .sidebar-tag { display: none; }
-      .sidebar-footer { flex-direction: row; margin-top: 0; padding-top: 0; border: none; }
-      .main { margin-left: 0; }
-      .hero, .section, .projects-section, .contact-section { padding: 3rem 1.5rem; }
-      .hero-name { font-size: clamp(3.5rem, 12vw, 6rem); }
-      .qa-grid { grid-template-columns: 1fr; }
-      .skills-grid { grid-template-columns: 1fr; gap: 2rem; }
-      .proj-card { flex: 0 0 300px; height: 420px; }
-      .contact-big { font-size: clamp(3.5rem, 12vw, 6rem); }
-    }
-  </style>
+  .preload .sheet, .preload .par { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet { transition-duration: .01s !important; }
+    .par { transition: none; }
+  }
+</style>
 </head>
-<body>
-<div class="cursor-light" id="cursorLight"></div>
-<div class="layout">
+<body class="preload">
+<main id="stage">
 
-  <!-- ── Top Nav ── -->
-  <nav class="top-nav">
-    <div class="top-nav-links">
-      <a href="#hero"     class="top-nav-link active">Home</a>
-      <a href="#about"    class="top-nav-link">About</a>
-      <a href="#projects" class="top-nav-link">Projects</a>
-      <a href="#contact"  class="top-nav-link">Contact</a>
+  <div id="stack">
+
+    <!-- base plate -->
+    <div class="sheet" data-i="5" style="z-index: 10" aria-hidden="true">
+      <div class="par">
+        <div class="L" style="border-radius: 16px; transform: translate(18px, 26px); filter: blur(26px); background: rgba(52,51,48,0.16)"></div>
+        <div class="L" style="border-radius: 16px; background: linear-gradient(150deg, rgba(241,240,237,0.96), rgba(232,231,228,0.96))"></div>
+        <div class="L edge-plain" style="border: 1px solid rgba(255,255,255,0.85)"></div>
+      </div>
     </div>
-    <div class="top-nav-right">
-      <a href="https://www.linkedin.com/in/lyuhuan-y" class="top-nav-icon" target="_blank" title="LinkedIn">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-      </a>
-      <a href="https://github.com/ylh551400" class="top-nav-icon" target="_blank" title="GitHub">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-      </a>
 
+    <!-- blank frosted sheet -->
+    <div class="sheet" data-i="4" style="z-index: 11" aria-hidden="true">
+      <div class="par">
+        <div class="L" style="border-radius: 16px; transform: translate(14px, 20px); filter: blur(18px); background: rgba(52,51,48,0.12)"></div>
+        <div class="L" style="border-radius: 16px; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); background: rgba(250,250,248,0.5)"></div>
+        <div class="L edge-plain" style="border: 1px solid rgba(255,255,255,0.9)"></div>
+      </div>
     </div>
-  </nav>
 
-  <main class="main">
-
-    <!-- ══════════════════ HERO ══════════════════ -->
-    <section id="hero" class="hero">
-
-        <!-- Top name -->
-        <div class="hero-name-top fade-up">LYUHUAN</div>
-
-        <!-- Statement + YAO. on same row -->
-        <div class="hero-middle-row fade-up" style="transition-delay:0.1s">
-          <div class="hero-statement-col">
-            <div class="hero-statement-block">
-              I'm an analyst who <span class="hl">builds the tool</span>
-              when the off-the-shelf one doesn't fit.
-            </div>
-            <!-- Tags at bottom of statement col -->
-            <div class="hero-tags fade-up" style="transition-delay:0.2s">
-              <span class="hero-tag">PM-turned-analyst</span>
-              <span class="sep">|</span>
-              <span class="hero-tag">Data storytelling</span>
-              <span class="sep">|</span>
-              <span class="hero-tag">AI tooling</span>
-              <span class="sep">|</span>
-              <span class="hero-tag">Toronto</span>
-            </div>
-          </div><!-- /hero-statement-col -->
-          <div class="hero-name-bot fade-up" style="transition-delay:0.15s">YAO<em>.</em></div>
-        </div><!-- /hero-middle-row -->
-
-
-
-      </div>
-
-    </section>
-
-    <!-- ══════════════════ ABOUT ══════════════════ -->
-    <section id="about" class="about-section">
-      <div class="about-layout">
-
-        <!-- LEFT: title + Q&A -->
-        <div class="about-left">
-          <div class="about-eyebrow fade-up">02 · about</div>
-          <h2 class="about-big-title fade-up">Ask me<em>.</em></h2>
-
-          <!-- Question labels -->
-          <div class="qa-labels-list fade-up" id="qaLabelsList">
-            <div class="qa-item">
-              <button class="qa-label-btn" data-i="0">
-                <span class="qa-lnum">01</span>
-                <span class="qa-ltext">So what do you actually do?</span>
-              </button>
-              <div class="qa-inline-answer" id="qia-0"></div>
-            </div>
-            <div class="qa-item">
-              <button class="qa-label-btn" data-i="1">
-                <span class="qa-lnum">02</span>
-                <span class="qa-ltext">Why the shift from PM?</span>
-              </button>
-              <div class="qa-inline-answer" id="qia-1"></div>
-            </div>
-            <div class="qa-item">
-              <button class="qa-label-btn" data-i="2">
-                <span class="qa-lnum">03</span>
-                <span class="qa-ltext">What makes you different from other analysts?</span>
-              </button>
-              <div class="qa-inline-answer" id="qia-2"></div>
-            </div>
-            <div class="qa-item">
-              <button class="qa-label-btn" data-i="3">
-                <span class="qa-lnum">04</span>
-                <span class="qa-ltext">What kind of problem gets you out of bed?</span>
-              </button>
-              <div class="qa-inline-answer" id="qia-3"></div>
-            </div>
-            <div class="qa-item">
-              <button class="qa-label-btn" data-i="4">
-                <span class="qa-lnum">05</span>
-                <span class="qa-ltext">How do I hire you?</span>
-              </button>
-              <div class="qa-inline-answer" id="qia-4"></div>
-            </div>
-          </div>
-
-          <!-- Legacy answer area removed — answers now inline -->
-          <div class="qa-answer-area" style="display:none;"></div>
-        </div>
-
-        <!-- RIGHT: sticky skills -->
-        <div class="about-right" id="skillsGrid">
-          <div class="about-skills-block">
-            <div class="about-skills-label">A. How I think</div>
-            <div class="skill-item">
-              <div class="skill-item-title">Problem scoping</div>
-              <div class="skill-rating" data-rating="5" data-max="5"></div>
-              <div class="skill-item-desc">What's the decision? What's worth measuring? Start there.</div>
-            </div>
-            <div class="skill-item">
-              <div class="skill-item-title">Stakeholder translation</div>
-              <div class="skill-rating" data-rating="5" data-max="5"></div>
-              <div class="skill-item-desc">Business intent → technical spec → delivered insight.</div>
-            </div>
-            <div class="skill-item">
-              <div class="skill-item-title">KPI design & storytelling</div>
-              <div class="skill-rating" data-rating="4" data-max="5"></div>
-              <div class="skill-item-desc">Define the metric, then make it land with the room.</div>
-            </div>
-            <div class="skill-item">
-              <div class="skill-item-title">End-to-end ownership</div>
-              <div class="skill-rating" data-rating="4" data-max="5"></div>
-              <div class="skill-item-desc">Discovery → delivery, comfortable in the full loop.</div>
-            </div>
-          </div>
-          <div class="about-skills-block" style="margin-top: 2.5rem;">
-            <div class="about-skills-label">B. How I execute</div>
-            <div class="skill-item">
-              <div class="skill-item-title">SQL & Python</div>
-              <div class="skill-rating" data-rating="3" data-max="5"></div>
-              <div class="skill-item-desc">CTEs, Pandas, NumPy.</div>
-            </div>
-            <div class="skill-item">
-              <div class="skill-item-title">Dashboard development</div>
-              <div class="skill-rating" data-rating="4" data-max="5"></div>
-              <div class="skill-item-desc">Power BI, Excel, HTML interactive reporting.</div>
-            </div>
-            <div class="skill-item">
-              <div class="skill-item-title">LLMs & AI tooling</div>
-              <div class="skill-rating" data-rating="3" data-max="5"></div>
-              <div class="skill-item-desc">Claude API, RAG, prompts that behave.</div>
-            </div>
-            <div class="skill-item">
-              <div class="skill-item-title">Workflow automation</div>
-              <div class="skill-rating" data-rating="3" data-max="5"></div>
-              <div class="skill-item-desc">Agentic AI, API integrations, Make.</div>
+    <!-- 04 Contact -->
+    <section class="sheet" data-i="3" style="z-index: 12" aria-labelledby="t-contact">
+      <div class="par">
+        <div class="shadow"><div class="L c3"></div></div>
+        <div class="L c3 glass">
+          <div class="L spec"></div><div class="L sheen"></div>
+          <h2 class="sr-only" id="t-contact">Say hi.</h2>
+          <div class="content contact">
+            <a class="email" href="mailto:yaolvhuan0627@gmail.com">yaolvhuan0627@gmail.com</a>
+            <div class="rule"></div>
+            <div class="links">
+              <a href="https://www.linkedin.com/in/lyuhuan-y" target="_blank" rel="noopener">linkedin.com/in/lyuhuan-y<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+              <a href="https://github.com/ylh551400" target="_blank" rel="noopener">github.com/ylh551400<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+              <span style="color: #5C5B57">Toronto, Canada</span>
             </div>
           </div>
         </div>
-
+        <div class="L h3 hole-blur"></div>
+        <div class="L h3 hole-shadow"><div class="L c3"></div></div>
+        <div class="L h3 hole-wall"><div class="L c3"></div></div>
+        <div class="L c3"><div class="L h3 lip-hi"></div><div class="L h3 lip-lo"></div></div>
+        <div class="L edge"></div>
       </div>
     </section>
 
-    <!-- ══════════════════ PROJECTS ══════════════════ -->
-    <section id="projects" class="proj-section">
-      <div class="proj-section-header fade-up">
-        <div class="proj-eyebrow">03 · projects</div>
-        <h2 class="proj-section-title" style="font-size: 50.48px">Same work. <em>Smarter loop.</em></h2>
-        <div class="proj-sub-row">
-          <p class="proj-section-sub">From "we have data" to "we know what to do" — faster.</p>
-          <div class="proj-counter"><span id="projCur">01</span> / 04</div>
+    <!-- 03 Works -->
+    <section class="sheet" data-i="2" style="z-index: 13" aria-labelledby="t-works">
+      <div class="par">
+        <div class="shadow"><div class="L c1"></div></div>
+        <div class="L c1 glass">
+          <div class="L spec"></div><div class="L sheen"></div>
+          <h2 class="sr-only" id="t-works">Works</h2>
+          <div class="content works">
+            <p class="intro">The work I used to do by hand, now built with automation and AI.</p>
+            <div class="works-list">
+              <a class="work rule-row" href="https://toronto-airbnb-dashboard.vercel.app/" target="_blank" rel="noopener"><span class="num">01</span><span class="name">Toronto Airbnb Market Dashboard</span><span class="desc">A live market dashboard that updates itself when new data comes out</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+              <a class="work rule-row" href="https://github.com/ylh551400/automated-data-workflow" target="_blank" rel="noopener"><span class="num">02</span><span class="name">Daily Crypto Report</span><span class="desc">Monitors the market every day, reports what changed and sends alerts on its own</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+              <a class="work rule-row" href="https://github.com/ylh551400/product-insights-rag-llm" target="_blank" rel="noopener"><span class="num">03</span><span class="name">App Review Insights</span><span class="desc">A junior product analyst in a chat box. Ask what users complain about and get the answer in minutes.</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+              <a class="work rule-row" href="https://github.com/ylh551400/Competitive-Analysis-Agent" target="_blank" rel="noopener"><span class="num">04</span><span class="name">Competitive Analysis Agent</span><span class="desc">AI agents research in parallel, write the report and check their own work.</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+              <a class="work rule-row" href="https://github.com/ylh551400/portfolio" target="_blank" rel="noopener"><span class="num">05</span><span class="name">This Site</span><span class="desc">Designed by me, built with Claude Code.</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <!-- Stack arena -->
-      <div class="proj-stack-arena" id="projStackArena">
-        <div class="proj-stack" id="projStack">
-
-          <div class="proj-card-s" data-idx="0">
-            <div class="proj-card-s-inner">
-              <div class="proj-card-s-top">
-                <span class="proj-card-s-num">01</span>
-                <div class="proj-card-s-tags"><span class="proj-card-s-tag">Self-updating Dashboard</span><span class="proj-card-s-tag">Python Pipeline</span><span class="proj-card-s-tag">Supabase</span></div>
-              </div>
-              <h3 class="proj-card-s-title" style="font-size: clamp(1.3rem, 2.1vw, 2rem);">Toronto Airbnb Market Dashboard</h3>
-              <p class="proj-card-s-desc">Drop new data into the repo. A Python pipeline cleans, analyzes, and pushes results to a live database, the dashboard updates itself. No redeployment, no manual refresh.<br>15,776 listings across 140 neighbourhoods, scored into four market quadrants.</p>
-              <a class="proj-card-s-link" href="https://toronto-airbnb-dashboard.vercel.app/" target="_blank">Interactive dashboard ↗</a>
-            </div>
-          </div>
-
-          <div class="proj-card-s" data-idx="1">
-            <div class="proj-card-s-inner">
-              <div class="proj-card-s-top">
-                <span class="proj-card-s-num">02</span>
-                <div class="proj-card-s-tags"><span class="proj-card-s-tag">Python</span><span class="proj-card-s-tag">Claude API</span><span class="proj-card-s-tag">Vector DB</span><span class="proj-card-s-tag">Streamlit</span></div>
-              </div>
-              <h3 class="proj-card-s-title">AI Product Insights</h3>
-              <p class="proj-card-s-desc">24K app reviews no one had time to read. This tool lets PMs query them like asking a junior product analyst  and walk into roadmap discussions with evidence, not gut feel. </p>
-              <a class="proj-card-s-link" href="https://github.com/ylh551400/product-insights-rag-llm" target="_blank">GitHub ↗</a>
-            </div>
-          </div>
-
-          <div class="proj-card-s" data-idx="2">
-            <div class="proj-card-s-inner">
-              <div class="proj-card-s-top">
-                <span class="proj-card-s-num">03</span>
-                <div class="proj-card-s-tags"><span class="proj-card-s-tag">Claude Agent SDK</span><span class="proj-card-s-tag">Python</span><span class="proj-card-s-tag">Multi-agent orchestration</span></div>
-              </div>
-              <h3 class="proj-card-s-title">Competitive Analysis Agent</h3>
-              <p class="proj-card-s-desc">Works like a junior market analyst — give it a company name, it researches across 6 dimensions, cross-checks sources, and delivers a structured report. 4–6 hours of work, done in 15 minutes.</p>
-              <a class="proj-card-s-link" href="https://github.com/ylh551400/Competitive-Analysis-Agent" target="_blank">GitHub ↗</a>
-            </div>
-          </div>
-
-          <div class="proj-card-s" data-idx="3">
-            <div class="proj-card-s-inner">
-              <div class="proj-card-s-top">
-                <span class="proj-card-s-num">04</span>
-                <div class="proj-card-s-tags"><span class="proj-card-s-tag">SQLite</span><span class="proj-card-s-tag">Make</span><span class="proj-card-s-tag">ETL</span></div>
-              </div>
-              <h3 class="proj-card-s-title">Automated ETL Workflow</h3>
-              <p class="proj-card-s-desc">A daily data ritual that used to eat an hour of someone's morning. Now it pulls, cleans, validates, and alerts on its own. Zero manual touch.  An analyst can spend that hour on work that actually needs a brain.</p>
-              <a class="proj-card-s-link" href="https://github.com/ylh551400/automated-data-workflow" target="_blank">GitHub ↗</a>
-            </div>
-          </div>
-
-        </div><!-- /proj-stack -->
-      </div><!-- /proj-stack-arena -->
-
-      <div class="proj-nav fade-up">
-        <button class="proj-nav-btn" id="projPrevBtn">← prev</button>
-        <button class="proj-nav-btn" id="projNextBtn">next →</button>
-
+        <div class="L h1 hole-blur"></div>
+        <div class="L h1 hole-shadow"><div class="L c1"></div></div>
+        <div class="L h1 hole-wall"><div class="L c1"></div></div>
+        <div class="L c1"><div class="L h1 lip-hi"></div><div class="L h1 lip-lo"></div></div>
+        <div class="L edge"></div>
       </div>
     </section>
 
-    <!-- ══════════════════ CONTACT ══════════════════ -->
-    <section id="contact" class="contact-section">
-      <div class="contact-big fade-up">LET'S</div>
-      <div class="contact-big fade-up" style="transition-delay:0.07s"><em>TALK.</em></div>
-
-      <div class="contact-links fade-up" style="transition-delay:0.15s; margin-top: 4rem;">
-        <a href="mailto:ylh551400@gmail.com" class="contact-link-row">
-          <span class="contact-method">Email</span>
-          <span class="contact-value">yaolvhuan0627@gmail.com</span>
-          <span class="contact-arrow">↗</span>
-        </a>
-        <a href="https://www.linkedin.com/in/lyuhuan-y" target="_blank" class="contact-link-row">
-          <span class="contact-method">LinkedIn</span>
-          <span class="contact-value">www.linkedin.com/in/lyuhuan-y</span>
-          <span class="contact-arrow">↗</span>
-        </a>
-        <a href="https://github.com/ylh551400" target="_blank" class="contact-link-row">
-          <span class="contact-method">GitHub</span>
-          <span class="contact-value">github.com/ylh551400</span>
-          <span class="contact-arrow">↗</span>
-        </a>
-      </div>
-
-      <div class="contact-footer-note fade-up" style="transition-delay:0.25s">
-        <span><span class="dot"></span>Open to work · Toronto EST · Remote-ok</span>
-
+    <!-- 02 About -->
+    <section class="sheet" data-i="1" style="z-index: 14" aria-labelledby="t-about">
+      <div class="par">
+        <div class="shadow"><div class="L c2"></div></div>
+        <div class="L c2 glass">
+          <div class="L spec"></div><div class="L sheen"></div>
+          <h2 class="sr-only" id="t-about">About</h2>
+          <div class="content about-grid">
+            <p class="lead">I make operations easier to run and easier to measure. That means writing the process, training people on it, and tracking whether it works.</p>
+            <dl>
+              <div class="rule-row"><dt class="label">PRODUCT</dt><dd>Full lifecycle, from requirements to launch and updates</dd></div>
+              <div class="rule-row"><dt class="label">OPERATIONS</dt><dd>Process mapping, SOPs and workflows across teams</dd></div>
+              <div class="rule-row"><dt class="label">ENABLEMENT</dt><dd>Training, onboarding and the materials behind them</dd></div>
+              <div class="rule-row"><dt class="label">DATA</dt><dd>KPIs, dashboards and weekly reporting</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="L h2 hole-blur"></div>
+        <div class="L h2 hole-shadow"><div class="L c2"></div></div>
+        <div class="L h2 hole-wall"><div class="L c2"></div></div>
+        <div class="L c2"><div class="L h2 lip-hi"></div><div class="L h2 lip-lo"></div></div>
+        <div class="L edge"></div>
       </div>
     </section>
 
-  </main>
-</div>
+    <!-- 01 Hello (top sheet) -->
+    <section class="sheet" data-i="0" style="z-index: 15" aria-labelledby="t-hello">
+      <div class="par">
+        <div class="shadow"><div class="L c0"></div></div>
+        <div class="L c0 glass">
+          <div class="L spec"></div><div class="L sheen"></div>
+          <h1 class="sr-only" id="t-hello">Hello, I’m Lyuhuan.</h1>
+          <div class="tagline"><p>Product Ops · Analytics · AI Automation</p><span></span></div>
+        </div>
+        <div class="L h0 hole-blur"></div>
+        <div class="L h0 hole-shadow"><div class="L c0"></div></div>
+        <div class="L h0 hole-wall"><div class="L c0"></div></div>
+        <div class="L c0"><div class="L h0 lip-hi"></div><div class="L h0 lip-lo"></div></div>
+        <div class="L edge"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <header>
+    <button class="btn" data-go="0" aria-label="Back to the first sheet" style="width: 44px; height: 44px">
+      <svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="#3A3936" stroke-width="1.1" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><rect x="6" y="6" width="18" height="14" rx="2" stroke-opacity="0.6"/><rect x="11" y="11" width="18" height="14" rx="2" stroke-opacity="0.35"/></svg>
+    </button>
+    <nav aria-label="Main">
+      <button class="btn nav-btn" data-go="1">About</button>
+      <button class="btn nav-btn" data-go="2">Works</button>
+      <button class="btn nav-btn" data-go="3">Contact</button>
+    </nav>
+  </header>
+
+  <footer>
+    <button class="btn scroll-btn" id="scrollBtn">
+      <svg width="16" height="26" viewBox="0 0 16 26" fill="none" stroke="#4E4D49" stroke-width="1.1" aria-hidden="true"><rect x="0.6" y="0.6" width="14.8" height="24.8" rx="7.4"/><path d="M8 6v4"/></svg>
+      <span id="scrollLabel">Scroll to explore</span>
+    </button>
+    <div class="pager">
+      <button class="btn" id="prevBtn" aria-label="Previous sheet"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#3A3936" stroke-width="1.3" aria-hidden="true"><path d="M8 1L2 8l6 7"/></svg></button>
+      <span class="counter" aria-live="polite"><span id="counter">01</span> / 04</span>
+      <button class="btn" id="nextBtn" aria-label="Next sheet"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#3A3936" stroke-width="1.3" aria-hidden="true"><path d="M2 1l6 7-6 7"/></svg></button>
+    </div>
+  </footer>
+
+</main>
 
 <script>
+(function () {
+  var PAGES = 4;
+  var stage = document.getElementById('stage');
+  var sheets = Array.prototype.slice.call(document.querySelectorAll('.sheet'));
+  var navBtns = document.querySelectorAll('.nav-btn');
+  var page = 0, from = 0, mx = 0, my = 0, lastFlip = 0;
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-
-/* ── Cursor Light ── */
-(function() {
-  const light = document.getElementById('cursorLight');
-  let mx = window.innerWidth / 2, my = window.innerHeight / 2;
-  let cx = mx, cy = my;
-  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-  function animate() {
-    cx += (mx - cx) * 0.06;
-    cy += (my - cy) * 0.06;
-    light.style.left = cx + 'px';
-    light.style.top  = cy + 'px';
-    requestAnimationFrame(animate);
-  }
-  animate();
-})();
-
-/* ── Scroll spy ── */
-const topNavLinks = document.querySelectorAll('.top-nav-link');
-const secObs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      topNavLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
-    }
-  });
-}, { threshold: 0.4 });
-['hero','about','projects','contact'].forEach(id => { const el = document.getElementById(id); if(el) secObs.observe(el); });
-
-/* ── Fade-up ── */
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
-}, { threshold: 0.12 });
-document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
-
-/* ── Hero: trigger immediately ── */
-document.querySelectorAll('.hero .fade-up').forEach((el, i) => {
-  setTimeout(() => el.classList.add('in'), 80 + i * 110);
-});
-
-/* ── Skills in-view trigger ── */
-const skillObs = new IntersectionObserver(entries => {
-  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in-view'); });
-}, { threshold: 0.2 });
-document.querySelectorAll('.about-right').forEach(el => skillObs.observe(el));
-
-/* ── Timeline animation ── */
-function runTimeline() {
-  const tl = document.querySelector('.hero-timeline');
-  if (tl) {
-    tl.classList.add('animated');
-    // Roles visible during animation (~3.5s), then fade out
-    setTimeout(() => tl.classList.add('done'), 600 + 3500);
-  }
-}
-setTimeout(runTimeline, 600);
-
-/* ── QA Labels — inline expand with compression ── */
-const qaData = [
-  { q: "So what do you actually do?",
-    a: `I turn data into decisions — dashboards, analyses, sometimes <span class="hl">a small tool that automates the whole question away.</span> Four years in product means I scope the problem before I touch the data.` },
-  { q: "Why the shift from PM?",
-    a: `Same instinct, better tools. As a PM I figured out what was broken and what to build. <span class="hl">Now I can build it myself.</span>` },
-  { q: "What makes you different from other analysts?",
-    a: `Most analysts start with the data. I start with <span class="hl">the decision someone needs to make</span> — then work backward to what's worth measuring. Sometimes that's a dashboard. Sometimes it's a small tool that kills the manual work entirely.` },
-  { q: "What kind of problem gets you out of bed?",
-    a: `Anything that starts with <span class="hl">"first, export to Excel and then…"</span>` },
-  { q: "How do I hire you?",
-    a: `Toronto, EST, remote-ok. Email or LinkedIn. <span class="hl">I work best on teams that treat analysts as builders, not just report writers.</span>` },
-];
-
-let activeQA = -1;
-let typingTimer = null;
-const qaList = document.getElementById('qaLabelsList');
-
-function typeHTML(el, html, speed = 16) {
-  if (typingTimer) clearTimeout(typingTimer);
-  el.innerHTML = '';
-  let i = 0;
-  function step() {
-    if (i > html.length) { el.innerHTML = html; return; }
-    if (html[i] === '<') {
-      const end = html.indexOf('>', i); i = end + 1;
-    } else { i++; }
-    el.innerHTML = html.slice(0, i) + '<span class="qa-type-cursor"></span>';
-    typingTimer = setTimeout(step, html[i - 1] === ' ' ? speed / 2 : speed);
-  }
-  step();
-}
-
-document.querySelectorAll('.qa-label-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const i = +btn.dataset.i;
-
-    // Close if already open
-    if (activeQA === i) {
-      activeQA = -1;
-      if (typingTimer) clearTimeout(typingTimer);
-      btn.classList.remove('active');
-      document.getElementById('qia-' + i).classList.remove('open');
-      document.getElementById('qia-' + i).innerHTML = '';
-      qaList.classList.remove('has-active');
-      return;
-    }
-
-    // Close previous
-    if (activeQA !== -1) {
-      if (typingTimer) clearTimeout(typingTimer);
-      document.querySelectorAll('.qa-label-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.qa-inline-answer').forEach(a => {
-        a.classList.remove('open'); a.innerHTML = '';
-      });
-    }
-
-    activeQA = i;
-    btn.classList.add('active');
-    qaList.classList.add('has-active');
-    const ansEl = document.getElementById('qia-' + i);
-    ansEl.classList.add('open');
-    setTimeout(() => typeHTML(ansEl, qaData[i].a), 320);
-  });
-});
-
-/* ── Rating dots init ── */
-document.querySelectorAll('.skill-rating').forEach(el => {
-  const rating = +el.dataset.rating;
-  const max    = +el.dataset.max || 5;
-  el.innerHTML = Array.from({ length: max }, (_, i) =>
-    `<span class="skill-dot${i < rating ? ' filled' : ''}" style="animation-delay:${i * 0.08}s"></span>`
-  ).join('');
-});
-
-/* ── Projects: stacked cards ── */
-(function() {
-  const cards   = [...document.querySelectorAll('.proj-card-s')];
-  const counter = document.getElementById('projCur');
-  const arena   = document.getElementById('projStackArena');
-  const N = cards.length;
-  let active = 0;
-
-  function stackPos(offset) {
-    // offset 0 = front, 1 = one behind, etc.
-    const behind = (offset + N) % N;
-    // Reverse: front card is offset 0, last card is N-1 (furthest behind)
-    const depth  = (N - behind) % N; // 0=front, N-1=back
-    const revDepth = (N - 1) - depth; // N-1=front, 0=back
-    if (behind === 0) {
-      return { transform: 'translateY(0) scale(1)', zIndex: N, opacity: 1, shadow: '0 20px 60px rgba(23,21,18,0.12)' };
-    }
-    const t  = behind / N;
-    const ty = -behind * 18;
-    const sc = 1 - behind * 0.025;
-    const op = 1 - behind * 0.18;
-    return {
-      transform: `translateY(${ty}px) scale(${sc})`,
-      zIndex: N - behind,
-      opacity: Math.max(op, 0.3),
-      shadow: 'none'
-    };
+  /* scale the 1440×900 stage to fit the window */
+  function fit() {
+    var s = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
+    stage.style.setProperty('--s', s);
   }
 
-  function render() {
-    cards.forEach((card, i) => {
-      const offset = (i - active + N) % N;
-      const pos = stackPos(offset);
-      card.style.transform  = pos.transform;
-      card.style.zIndex     = pos.zIndex;
-      card.style.opacity    = pos.opacity;
-      card.style.boxShadow  = pos.shadow;
+  /* sheet positions: lifted sheets slide off to the upper left, the rest step back 24/20px per layer */
+  function layout() {
+    sheets.forEach(function (el) {
+      var i = +el.dataset.i;
+      var delay = 0;
+      if (page > from && i >= from && i < page) delay = (i - from) * 0.16;
+      else if (page < from && i >= page && i < from) delay = (from - 1 - i) * 0.16;
+      else if (from !== page) delay = 0.24;
+      var lifted = i < page;
+      var d = Math.min(Math.max(i - page, 0), 3);
+      el.style.transitionDelay = delay.toFixed(2) + 's';
+      el.style.transform = lifted
+        ? 'translate3d(-1640px, -280px, 0) rotate(-7deg)'
+        : 'translate3d(' + d * 24 + 'px, ' + d * 20 + 'px, 0)';
+      var active = i === page;
+      el.style.pointerEvents = active ? 'auto' : 'none';
+      if (el.tagName === 'SECTION') {
+        el.setAttribute('aria-hidden', active ? 'false' : 'true');
+        el.inert = !active;
+      }
     });
-    if (counter) counter.textContent = String(active + 1).padStart(2, '0');
+    navBtns.forEach(function (b) { b.classList.toggle('active', +b.dataset.go === page); });
+    document.getElementById('counter').textContent = '0' + (page + 1);
+    document.getElementById('prevBtn').disabled = page === 0;
+    document.getElementById('nextBtn').disabled = page === PAGES - 1;
+    document.getElementById('scrollLabel').textContent = page === PAGES - 1 ? 'Back to the first sheet' : 'Scroll to explore';
+    parallax();
   }
 
-  function next() { active = (active + 1) % N; render(); }
-  function prev() { active = (active - 1 + N) % N; render(); }
+  /* pointer parallax: upper sheets move more than deeper ones */
+  function parallax() {
+    sheets.forEach(function (el) {
+      var i = +el.dataset.i;
+      var lifted = i < page;
+      var d = Math.min(Math.max(i - page, 0), 3);
+      var k = (!lifted && !reduceMotion) ? 10 - d * 3 : 0;
+      el.querySelector('.par').style.transform =
+        'translate3d(' + (-mx * k).toFixed(2) + 'px, ' + (-my * k * 0.8).toFixed(2) + 'px, 0)';
+      el.style.setProperty('--lx', (28 + mx * 22).toFixed(1) + '%');
+      el.style.setProperty('--ly', (18 + my * 22).toFixed(1) + '%');
+    });
+  }
 
-  // Wheel — only when hovering over the card stack
-  const stack = document.getElementById('projStack');
-  let wheelCooldown = false;
-  stack.addEventListener('wheel', e => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (wheelCooldown) return;
-    wheelCooldown = true;
-    e.deltaY > 0 ? next() : prev();
-    setTimeout(() => wheelCooldown = false, 600);
-  }, { passive: false });
+  function go(n) {
+    if (n < 0 || n >= PAGES || n === page) return;
+    from = page; page = n; lastFlip = Date.now();
+    layout();
+  }
+  function step(dir) {
+    if (Date.now() - lastFlip < 1400) return;
+    go(page + dir);
+  }
 
-  // Click front card → next (only on the stack, not links)
-  stack.addEventListener('click', e => {
-    if (!e.target.closest('.proj-card-s-link')) next();
+  document.querySelectorAll('[data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { go(+b.dataset.go); });
+  });
+  document.getElementById('prevBtn').addEventListener('click', function () { go(page - 1); });
+  document.getElementById('nextBtn').addEventListener('click', function () { go(page + 1); });
+  document.getElementById('scrollBtn').addEventListener('click', function () { go(page === PAGES - 1 ? 0 : page + 1); });
+
+  window.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaY) < 12) return;
+    step(e.deltaY > 0 ? 1 : -1);
+  }, { passive: true });
+
+  window.addEventListener('keydown', function (e) {
+    if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].indexOf(e.key) > -1) { e.preventDefault(); step(1); }
+    if (['ArrowUp', 'ArrowLeft', 'PageUp'].indexOf(e.key) > -1) { e.preventDefault(); step(-1); }
   });
 
-  // Buttons
-  document.getElementById('projPrevBtn')?.addEventListener('click', prev);
-  document.getElementById('projNextBtn')?.addEventListener('click', next);
+  var tx = null, ty = null;
+  window.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    var dist = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+    if (Math.abs(dist) > 40) step(dist < 0 ? 1 : -1);
+    tx = ty = null;
+  }, { passive: true });
 
-  render();
+  var raf = 0;
+  stage.addEventListener('mousemove', function (e) {
+    var r = stage.getBoundingClientRect();
+    mx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+    my = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+    if (!raf) raf = requestAnimationFrame(function () { raf = 0; parallax(); });
+  });
+  stage.addEventListener('mouseleave', function () { mx = 0; my = 0; parallax(); });
+
+  window.addEventListener('resize', fit);
+  fit();
+  layout();
+  /* first paint without the slide-in animation */
+  requestAnimationFrame(function () { requestAnimationFrame(function () { document.body.classList.remove('preload'); }); });
 })();
-
-/* ── Tweaks: color schemes ── */
-const SCHEMES = {
-  slate: {
-    label: 'Slate',
-    bg: '#eceef0', bgAlt: '#f5f7fa', bgCard: '#f0f1f3',
-    ink: '#171512', inkSoft: '#4a463f', inkMute: '#8a847a', inkFaint: '#b8b2a6',
-    accent: 'oklch(0.60 0.10 45)', accentTint: 'oklch(0.93 0.025 45)', accentInk: 'oklch(0.38 0.09 45)',
-    swatch: ['#eceef0','#b87333']
-  },
-  cream: {
-    label: 'Cream',
-    bg: '#f5f0e8', bgAlt: '#faf7f2', bgCard: '#f0ebe1',
-    ink: '#1a1510', inkSoft: '#4a3f30', inkMute: '#8a7a68', inkFaint: '#c0b09a',
-    accent: 'oklch(0.52 0.13 30)', accentTint: 'oklch(0.93 0.03 30)', accentInk: 'oklch(0.36 0.12 30)',
-    swatch: ['#f5f0e8','#c0522a']
-  },
-  mist: {
-    label: 'Cool Mist',
-    bg: '#eef0f5', bgAlt: '#f4f6fa', bgCard: '#eaecf2',
-    ink: '#10121a', inkSoft: '#343a52', inkMute: '#6e7490', inkFaint: '#a8aec4',
-    accent: 'oklch(0.48 0.14 260)', accentTint: 'oklch(0.93 0.03 260)', accentInk: 'oklch(0.34 0.14 260)',
-    swatch: ['#eef0f5','#2c3e9e']
-  },
-  rose: {
-    label: 'Rose',
-    bg: '#f5efef', bgAlt: '#faf5f5', bgCard: '#efe8e8',
-    ink: '#1a1010', inkSoft: '#4a3030', inkMute: '#8a6868', inkFaint: '#c0a0a0',
-    accent: 'oklch(0.52 0.16 10)', accentTint: 'oklch(0.93 0.03 10)', accentInk: 'oklch(0.36 0.14 10)',
-    swatch: ['#f5efef','#b03030']
-  },
-  sage: {
-    label: 'Sage',
-    bg: '#edf2ee', bgAlt: '#f4f8f4', bgCard: '#e6ede7',
-    ink: '#101a11', inkSoft: '#304a32', inkMute: '#687a68', inkFaint: '#a0bca0',
-    accent: 'oklch(0.48 0.13 150)', accentTint: 'oklch(0.93 0.03 150)', accentInk: 'oklch(0.32 0.12 150)',
-    swatch: ['#edf2ee','#1e6b38']
-  },
-  paper: {
-    label: 'Paper',
-    bg: '#fafaf8', bgAlt: '#ffffff', bgCard: '#f4f4f2',
-    ink: '#0a0a0a', inkSoft: '#2a2a2a', inkMute: '#707070', inkFaint: '#aaaaaa',
-    accent: 'oklch(0.38 0.00 0)', accentTint: 'oklch(0.94 0.00 0)', accentInk: 'oklch(0.20 0.00 0)',
-    swatch: ['#fafaf8','#0a0a0a']
-  },
-  warmwhite: {
-    label: 'Warm White',
-    bg: '#f9f7f4', bgAlt: '#fffefb', bgCard: '#f3f0eb',
-    ink: '#111111', inkSoft: '#333333', inkMute: '#777777', inkFaint: '#bbbbbb',
-    accent: 'oklch(0.45 0.18 25)', accentTint: 'oklch(0.95 0.03 25)', accentInk: 'oklch(0.30 0.16 25)',
-    swatch: ['#f9f7f4','#c0391e']
-  },
-  newsprint: {
-    label: 'Newsprint',
-    bg: '#ebebeb', bgAlt: '#f5f5f5', bgCard: '#e3e3e3',
-    ink: '#0d0d0d', inkSoft: '#2e2e2e', inkMute: '#6a6a6a', inkFaint: '#aaaaaa',
-    accent: 'oklch(0.40 0.00 0)', accentTint: 'oklch(0.90 0.00 0)', accentInk: 'oklch(0.18 0.00 0)',
-    swatch: ['#ebebeb','#2e2e2e']
-  },
-  bone: {
-    label: 'Bone',
-    bg: '#f8f6f0', bgAlt: '#fdfcf8', bgCard: '#f1ede5',
-    ink: '#14120e', inkSoft: '#3a3530', inkMute: '#7a7368', inkFaint: '#b8b0a0',
-    accent: 'oklch(0.46 0.08 220)', accentTint: 'oklch(0.93 0.02 220)', accentInk: 'oklch(0.30 0.08 220)',
-    swatch: ['#f8f6f0','#2a4a6a']
-  },
-  ember: {
-    label: 'Ember',
-    bg: '#1c1816', bgAlt: '#221e1c', bgCard: '#262220',
-    ink: '#f0ebe5', inkSoft: '#c8bfb6', inkMute: '#887f78', inkFaint: '#504844',
-    accent: 'oklch(0.68 0.18 20)', accentTint: 'oklch(0.24 0.08 20)', accentInk: 'oklch(0.82 0.18 20)',
-    swatch: ['#1c1816','#e0613a']
-  },
-};
-
-const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
-  "scheme": "ember"
-}/*EDITMODE-END*/;
-
-function applyScheme(key) {
-  const s = SCHEMES[key];
-  if (!s) return;
-  const r = document.documentElement.style;
-  r.setProperty('--bg',         s.bg);
-  r.setProperty('--bg-alt',     s.bgAlt);
-  r.setProperty('--bg-card',    s.bgCard);
-  r.setProperty('--bg-sidebar', s.bgCard);
-  r.setProperty('--ink',        s.ink);
-  r.setProperty('--ink-soft',   s.inkSoft);
-  r.setProperty('--ink-mute',   s.inkMute);
-  r.setProperty('--ink-faint',  s.inkFaint);
-  r.setProperty('--accent',     s.accent);
-  r.setProperty('--accent-tint',s.accentTint);
-  r.setProperty('--accent-ink', s.accentInk);
-}
-
-// Apply saved scheme
-applyScheme(TWEAK_DEFAULTS.scheme || 'slate');
-
 </script>
 </body>
 </html>
