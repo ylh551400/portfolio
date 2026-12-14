@@ -292,8 +292,9 @@ const wallMat = new THREE.MeshPhysicalMaterial({
    came through the sheet in front: dimmed through the glass, full strength through the cut letters,
    which projects the letter shapes onto it. */
 const SPOTS = [
-  { pos: new THREE.Vector3(-6.5, 7, 16), target: new THREE.Vector3(-2.6, 1.3, 0),  outer: 10, inner: 3.5, power: 0.3 },
-  { pos: new THREE.Vector3(1.5, 6, 17),  target: new THREE.Vector3(3.8, -2.1, -1), outer: 6.5, inner: 2.5, power: 0.2 },
+  // follow = how far the pool moves with the pointer (world units at full deflection)
+  { pos: new THREE.Vector3(-6.5, 7, 16), target: new THREE.Vector3(-2.6, 1.3, 0),  outer: 10, inner: 3.5, power: 0.3, follow: new THREE.Vector2(3.2, 2.0) },
+  { pos: new THREE.Vector3(1.5, 6, 17),  target: new THREE.Vector3(3.8, -2.1, -1), outer: 6.5, inner: 2.5, power: 0.2, follow: new THREE.Vector2(1.6, 1.0) },
 ];
 const MASK_PAD = 80, MASK_SCALE = 0.5;
 function sheetMask(d, blurPx) {           // alpha = solid glass, transparent = letters and outside
@@ -569,6 +570,7 @@ window.addEventListener('pointermove', e => {
 document.addEventListener('pointerleave', () => mouse.set(0, 0));
 
 const clock = new THREE.Clock();
+const spotTarget = new THREE.Vector3();
 function frame() {
   const t = clock.getElapsedTime();
   const k = reduceMotion ? 0 : 1;
@@ -578,6 +580,13 @@ function frame() {
   const envYaw = k * (Math.sin(t * 0.12) * 0.25 + eased.x * 0.35);
   const envPitch = k * (eased.y * 0.12);
   for (const s of scenes) { s.scene.environmentRotation.set(envPitch, envYaw, 0); }
+  SPOTS.forEach((sp, i) => {               // spotlights lean toward the pointer and drift a little
+    spotTarget.set(
+      sp.target.x + k * (eased.x * sp.follow.x + Math.sin(t * 0.21 + i * 2) * 0.35),
+      sp.target.y + k * (-eased.y * sp.follow.y + Math.cos(t * 0.17 + i * 2) * 0.25),
+      sp.target.z);
+    spotShared.spotDir.value[i].copy(spotTarget).sub(sp.pos).normalize();
+  });
   updateSheets(performance.now());
   for (const s of scenes) s.scene.updateMatrixWorld();
   for (let i = 1; i < N; i++) {           // the spot light on sheet i passes through sheet i - 1
