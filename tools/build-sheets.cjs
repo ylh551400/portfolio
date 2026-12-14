@@ -1,7 +1,7 @@
 // Builds ../sheets.js: each sheet outline (1280×760, rounded corners) with its headline cut out.
 //
 //   npm i opentype.js@1.3.4
-//   node prototype/tools/build-sheets.cjs path/to/BarlowCondensed-SemiBold.ttf
+//   node tools/build-sheets.cjs path/to/BarlowCondensed-SemiBold.ttf
 //
 // The font file is not in the repo. Barlow Condensed (SIL Open Font License):
 // https://github.com/google/fonts/tree/main/ofl/barlowcondensed
