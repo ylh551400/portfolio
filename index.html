@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
-  // Phones get the lightweight version; the 3D glass is too heavy for them. Tablets and computers stay here.
+  // Phones get the vertical phone layout (no 3D). Tablets and computers stay here.
   (function () {
     var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     var shortSide = Math.min(screen.width, screen.height);
     var mobile = (navigator.userAgentData && navigator.userAgentData.mobile) || (touch && shortSide < 600);
-    if (mobile) location.replace('classic.html' + location.search + location.hash);
+    if (mobile) location.replace('mobile.html' + location.search + location.hash);
   })();
 </script>
 <title>Lyuhuan Yao — Product Ops · Analytics · AI Automation</title>
