@@ -38,6 +38,8 @@
   /* ── One sheet ── */
   .sheet { position: absolute; inset: 0; transition: transform 1.5s cubic-bezier(.72,0,.16,1); }
   .par   { position: absolute; inset: 0; transition: transform .7s cubic-bezier(.2,.7,.3,1); }
+  /* decorative layers (shadows, cut-out rims, edges) sit above the content; let clicks pass through to the links */
+  .par > :not(.glass) { pointer-events: none; }
 
   /* shadow the sheet casts on the one below (holes let light through) */
   .shadow { position: absolute; inset: 0; transform: translate(14px, 20px); filter: blur(18px); }
