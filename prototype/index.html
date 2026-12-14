@@ -183,7 +183,7 @@ try {
   throw e;
 }
 renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.06;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
 const camera = new THREE.PerspectiveCamera(FRAME.fov, 1.6, 0.1, 200);
@@ -276,10 +276,10 @@ function sheetGeometry(d) {
 
 /* frosted faces, polished cut walls */
 const faceMat = new THREE.MeshPhysicalMaterial({
-  color: 0xf4f5f6, transmission: 0.92, roughness: 0.45, thickness: 0.5, ior: 1.5,
+  color: 0xf4f5f6, transmission: 0.97, roughness: 0.38, thickness: 0.5, ior: 1.5,
   attenuationColor: new THREE.Color(0xe9edf0), attenuationDistance: 3,
   clearcoat: 1, clearcoatRoughness: 0.16,      // thin polished skin over the frosted body → crisp light streaks
-  specularIntensity: 1, envMapIntensity: 1.1
+  specularIntensity: 1, envMapIntensity: 1.0
 });
 const wallMat = new THREE.MeshPhysicalMaterial({
   color: 0xffffff, transmission: 0.9, roughness: 0.03, thickness: 0.9, ior: 1.52,
@@ -294,7 +294,7 @@ const wallMat = new THREE.MeshPhysicalMaterial({
 const SPOTS = [
   // follow = how far the pool moves with the pointer (world units at full deflection)
   { pos: new THREE.Vector3(-6.5, 7, 16), target: new THREE.Vector3(-2.6, 1.3, 0),  outer: 10, inner: 3.5, power: 0.3, follow: new THREE.Vector2(3.2, 2.0) },
-  { pos: new THREE.Vector3(1.5, 6, 17),  target: new THREE.Vector3(3.8, -2.1, -1), outer: 6.5, inner: 2.5, power: 0.2, follow: new THREE.Vector2(1.6, 1.0) },
+  { pos: new THREE.Vector3(1.5, 6, 17),  target: new THREE.Vector3(3.8, -2.1, -1), outer: 6.5, inner: 2.5, power: 0.08, follow: new THREE.Vector2(1.6, 1.0) },
 ];
 const MASK_PAD = 80, MASK_SCALE = 0.5;
 function sheetMask(d, blurPx) {           // alpha = solid glass, transparent = letters and outside
@@ -358,7 +358,7 @@ function shadowMaterial(d) {
   g.fill(new Path2D(d), 'evenodd');
   const map = new THREE.CanvasTexture(c);
   const mat = new THREE.ShaderMaterial({
-    uniforms: { map: { value: map }, strength: { value: 0.26 } },
+    uniforms: { map: { value: map }, strength: { value: 0.28 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform sampler2D map; uniform float strength; varying vec2 vUv; void main(){ float a = texture2D(map, vUv).a; gl_FragColor = vec4(vec3(1.0 - strength * a), 1.0); }',
     // opaque + multiply, so it also shows up in what the glass in front refracts
@@ -557,7 +557,7 @@ function updateSheets(now) {
       sh.position.copy(sheet.position).add(SHADOW_OFFSET);
       sh.rotation.copy(sheet.rotation);
       sh.visible = sheet.visible;
-      sh.material.uniforms.strength.value = 0.26 * (1 - Math.min(Math.max(-s.value, 0), 1));
+      sh.material.uniforms.strength.value = 0.28 * (1 - Math.min(Math.max(-s.value, 0), 1));
     }
   });
 }
