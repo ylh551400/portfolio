@@ -22,21 +22,54 @@
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
   #gl.ready { opacity: 1; }
 
-  /* HTML layer: each element is pinned to a point on the front sheet (data-at = x,y in 1280×760 sheet px) */
+  /* HTML layer, placed in the same 3D space as the glass (three.js CSS3DRenderer):
+     every .face is a 1280×760 sheet, so its text sits on the glass with the same perspective */
   #ui { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease .3s; }
   #ui.ready { opacity: 1; }
-  #ui [data-at] { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
-  #ui a, #ui button { pointer-events: auto; }
-  .btn { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; }
-  nav { display: flex; gap: 40px; }
-  nav .btn { height: 44px; font-size: 16px; font-weight: 300; letter-spacing: 0.03em; }
-  .tagline { display: flex; flex-direction: column; gap: 18px; }
-  .tagline p { margin: 0; font-size: 15px; letter-spacing: 0.32em; color: #46453F; }
+  .face { width: 1280px; height: 760px; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+  .face.on { opacity: 1; transition: opacity .8s ease .5s; }
+  .face a, .face button { pointer-events: auto; }
+  .chrome { opacity: 1; }
+  p, dl, dd { margin: 0; }
+
+  .btn { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .btn:disabled { opacity: .32; cursor: default; }
+  .btn:focus-visible, a:focus-visible { outline: 1px solid #34332F; outline-offset: 4px; border-radius: 4px; }
+  header { position: absolute; left: 56px; right: 56px; top: 30px; height: 44px; display: flex; align-items: center; justify-content: space-between; }
+  nav { display: flex; gap: 40px; align-items: center; }
+  .nav-btn { position: relative; height: 44px; font-size: 16px; font-weight: 300; letter-spacing: 0.03em; }
+  .nav-btn::after { content: ""; position: absolute; left: 0; bottom: 8px; height: 1px; width: 0; background: #34332F; transition: width .6s ease; }
+  .nav-btn.active::after { width: 100%; }
+  .pager { position: absolute; right: 56px; top: 682px; height: 44px; display: flex; align-items: center; gap: 8px; }
+  .pager .btn { width: 44px; height: 44px; }
+  .counter { min-width: 76px; text-align: center; font-size: 15px; font-weight: 300; letter-spacing: 0.2em; }
+
+  /* sheet content — same layout and coordinates as the current site */
+  .content { position: absolute; left: 64px; right: 64px; }
+  .tagline { position: absolute; left: 64px; top: 618px; display: flex; flex-direction: column; gap: 18px; }
+  .tagline p { font-size: 15px; letter-spacing: 0.32em; color: #46453F; }
   .tagline span { width: 56px; height: 1px; background: #85847F; }
-  .hint { gap: 14px; font-size: 14px; letter-spacing: 0.06em; color: #46453F; }
-  .pager { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 300; letter-spacing: 0.2em; }
-  .pager .btn { width: 44px; height: 44px; justify-content: center; }
-  .pager .btn:disabled { opacity: .32; cursor: default; }
+  .lead { font-size: 21px; line-height: 1.55; font-weight: 300; text-wrap: pretty; }
+  .rule-row { border-top: 1px solid rgba(52,51,47,0.18); }
+  .label { font-size: 12px; letter-spacing: 0.2em; color: #55544F; }
+  .about-grid { top: 432px; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 72px; }
+  .about-grid dl { display: flex; flex-direction: column; font-size: 15px; border-bottom: 1px solid rgba(52,51,47,0.18); }
+  .about-grid dl > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 16px; align-items: center; min-height: 48px; }
+  .works { top: 392px; display: flex; flex-direction: column; gap: 18px; }
+  .works .intro { font-size: 19px; line-height: 1.45; font-weight: 300; }
+  .works-list { display: flex; flex-direction: column; border-bottom: 1px solid rgba(52,51,47,0.18); }
+  .work { display: grid; grid-template-columns: 56px minmax(0, 0.9fr) minmax(0, 1.6fr) 16px; gap: 24px; align-items: center; min-height: 44px; padding: 4px 0; transition: background .3s ease; }
+  .work:hover { background: rgba(255,255,255,0.4); }
+  .work .num { font-size: 13px; letter-spacing: 0.2em; color: #55544F; }
+  .work .name { font-size: 17px; font-weight: 400; }
+  .work .desc { font-size: 15px; line-height: 1.4; letter-spacing: 0.01em; color: #46453F; }
+  .work svg { opacity: .45; transition: opacity .3s ease, transform .3s ease; }
+  .work:hover svg { opacity: .9; transform: translate(2px, -2px); }
+  .contact { top: 432px; display: flex; flex-direction: column; gap: 28px; }
+  .contact .email { font-size: 46px; font-weight: 300; letter-spacing: 0.01em; }
+  .contact .rule { height: 1px; background: rgba(52,51,47,0.2); }
+  .contact .links { display: flex; gap: 48px; align-items: center; font-size: 16px; letter-spacing: 0.04em; }
+  .contact .links a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
 
   #nogl { position: fixed; inset: 0; display: none; place-items: center; font-size: 16px; }
 </style>
@@ -52,21 +85,71 @@
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <div id="ui">
-  <a data-at="56,52" href="../" aria-label="Current site">
-    <svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="#34332F" stroke-width="1.1" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><rect x="6" y="6" width="18" height="14" rx="2" stroke-opacity="0.6"/><rect x="11" y="11" width="18" height="14" rx="2" stroke-opacity="0.35"/></svg>
-  </a>
-  <nav data-at="1216,52" data-align="right" aria-label="Main">
-    <button class="btn">About</button><button class="btn">Works</button><button class="btn">Contact</button>
-  </nav>
-  <div class="tagline" data-at="64,640"><p>Product Ops · Analytics · AI Automation</p><span></span></div>
-  <div class="btn hint" data-at="64,706">
-    <svg width="16" height="26" viewBox="0 0 16 26" fill="none" stroke="#46453F" stroke-width="1.1" aria-hidden="true"><rect x="0.6" y="0.6" width="14.8" height="24.8" rx="7.4"/><path d="M8 6v4"/></svg>
-    Scroll to explore
-  </div>
-  <div class="pager" data-at="1216,706" data-align="right">
-    <button class="btn" disabled aria-label="Previous sheet"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#34332F" stroke-width="1.3" aria-hidden="true"><path d="M8 1L2 8l6 7"/></svg></button>
-    <span>01 / 04</span>
-    <button class="btn" aria-label="Next sheet"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#34332F" stroke-width="1.3" aria-hidden="true"><path d="M2 1l6 7-6 7"/></svg></button>
+  <!-- 01 Hello -->
+  <section class="face" data-sheet="0" aria-label="Hello">
+    <div class="tagline"><p>Product Ops · Analytics · AI Automation</p><span></span></div>
+  </section>
+
+  <!-- 02 About -->
+  <section class="face" data-sheet="1" aria-labelledby="t-about">
+    <h2 class="sr-only" id="t-about">About</h2>
+    <div class="content about-grid">
+      <p class="lead">I make operations easier to run and easier to measure. That means writing the process, training people on it, and tracking whether it works.</p>
+      <dl>
+        <div class="rule-row"><dt class="label">PRODUCT</dt><dd>Full lifecycle, from requirements to launch and updates</dd></div>
+        <div class="rule-row"><dt class="label">OPERATIONS</dt><dd>Process mapping, SOPs and workflows across teams</dd></div>
+        <div class="rule-row"><dt class="label">ENABLEMENT</dt><dd>Training, onboarding and the materials behind them</dd></div>
+        <div class="rule-row"><dt class="label">DATA</dt><dd>KPIs, dashboards and weekly reporting</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 03 Works -->
+  <section class="face" data-sheet="2" aria-labelledby="t-works">
+    <h2 class="sr-only" id="t-works">Works</h2>
+    <div class="content works">
+      <p class="intro">The work I used to do by hand, now built with automation and AI.</p>
+      <div class="works-list">
+        <a class="work rule-row" href="https://toronto-airbnb-dashboard.vercel.app/" target="_blank" rel="noopener"><span class="num">01</span><span class="name">Toronto Airbnb Market Dashboard</span><span class="desc">A live market dashboard that updates itself when new data comes out</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+        <a class="work rule-row" href="https://github.com/ylh551400/automated-data-workflow" target="_blank" rel="noopener"><span class="num">02</span><span class="name">Daily Crypto Report</span><span class="desc">Monitors the market every day, reports what changed and sends alerts on its own</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+        <a class="work rule-row" href="https://github.com/ylh551400/product-insights-rag-llm" target="_blank" rel="noopener"><span class="num">03</span><span class="name">App Review Insights</span><span class="desc">A junior product analyst in a chat box. Ask what users complain about and get the answer in minutes.</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+        <a class="work rule-row" href="https://github.com/ylh551400/Competitive-Analysis-Agent" target="_blank" rel="noopener"><span class="num">04</span><span class="name">Competitive Analysis Agent</span><span class="desc">AI agents research in parallel, write the report and check their own work.</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+        <a class="work rule-row" href="https://github.com/ylh551400/portfolio" target="_blank" rel="noopener"><span class="num">05</span><span class="name">This Site</span><span class="desc">Designed by me, built with Claude Code.</span><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Contact -->
+  <section class="face" data-sheet="3" aria-labelledby="t-contact">
+    <h2 class="sr-only" id="t-contact">Say hi.</h2>
+    <div class="content contact">
+      <a class="email" href="mailto:yaolvhuan0627@gmail.com">yaolvhuan0627@gmail.com</a>
+      <div class="rule"></div>
+      <div class="links">
+        <a href="https://www.linkedin.com/in/lyuhuan-y" target="_blank" rel="noopener">linkedin.com/in/lyuhuan-y <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+        <a href="https://github.com/ylh551400" target="_blank" rel="noopener">github.com/ylh551400 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5"/></svg></a>
+        <span style="color: #55544F">Toronto, Canada</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- navigation, printed on whichever sheet is in front -->
+  <div class="face chrome">
+    <header>
+      <button class="btn" data-go="0" aria-label="Back to the first sheet" style="width: 44px; height: 44px">
+        <svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="#34332F" stroke-width="1.1" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2"/><rect x="6" y="6" width="18" height="14" rx="2" stroke-opacity="0.6"/><rect x="11" y="11" width="18" height="14" rx="2" stroke-opacity="0.35"/></svg>
+      </button>
+      <nav aria-label="Main">
+        <button class="btn nav-btn" data-go="1">About</button>
+        <button class="btn nav-btn" data-go="2">Works</button>
+        <button class="btn nav-btn" data-go="3">Contact</button>
+      </nav>
+    </header>
+    <div class="pager">
+      <button class="btn" id="prevBtn" aria-label="Previous sheet"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#34332F" stroke-width="1.3" aria-hidden="true"><path d="M8 1L2 8l6 7"/></svg></button>
+      <span class="counter" aria-live="polite"><span id="counter">01</span> / 04</span>
+      <button class="btn" id="nextBtn" aria-label="Next sheet"><svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="#34332F" stroke-width="1.3" aria-hidden="true"><path d="M2 1l6 7-6 7"/></svg></button>
+    </div>
   </div>
 </div>
 
@@ -80,6 +163,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
 import { SHEETS } from './sheets.js';
 
 /* ───────────── settings ───────────── */
@@ -183,7 +267,7 @@ function sheetGeometry(d) {
 
 /* frosted faces, polished cut walls */
 const faceMat = new THREE.MeshPhysicalMaterial({
-  color: 0xf4f5f6, transmission: 0.92, roughness: 0.33, thickness: 0.5, ior: 1.5,
+  color: 0xf4f5f6, transmission: 0.92, roughness: 0.45, thickness: 0.5, ior: 1.5,
   attenuationColor: new THREE.Color(0xe9edf0), attenuationDistance: 3,
   clearcoat: 1, clearcoatRoughness: 0.06,      // thin polished skin over the frosted body → crisp light streaks
   specularIntensity: 1, envMapIntensity: 1.1
@@ -230,19 +314,23 @@ function behindQuad(texture) {
 /* ───────────── build the stack ─────────────
    three.js glass only refracts opaque things, so glass behind glass would disappear.
    Each sheet therefore gets its own pass: the back sheet is rendered over the backdrop,
-   that image becomes the "wall" behind the next sheet, and so on up to the front sheet. */
-const N = Math.max(1, Math.min(SHEETS.length, +new URLSearchParams(location.search).get('n') || SHEETS.length));   // ?n=1 renders only the front sheet
+   that image becomes the "wall" behind the next sheet, and so on up to the front sheet.
+   Sheets keep their order when pages flip (lifted sheets stay in front), so the passes never change. */
+const N = SHEETS.length;
 const stackRot = new THREE.Euler(0.05, 0.24, -0.012);
+const LIFT = new THREE.Vector3(-17, 4.2, 2.2);          // where a turned-away sheet flies to (upper left)
+const SHADOW_OFFSET = new THREE.Vector3(0.1, -0.14, -GAP * 0.55);
+const FRONT_Z = (DEPTH / 2 + BEVEL.thickness) * PX;    // front surface of a sheet, in sheet space
 const rts = [];
 const scenes = [];
 const sheets = [];
+const shadows = [];
 
 for (let k = 0; k < N; k++) {
   const scene = new THREE.Scene();
   scene.environment = envMap;
   const stack = new THREE.Group(); stack.rotation.copy(stackRot); scene.add(stack);
   const sheet = new THREE.Mesh(sheetGeometry(SHEETS[k]), [faceMat, wallMat]);
-  sheet.position.copy(STEP).multiplyScalar(k);
   stack.add(sheet);
   scenes.push({ scene, stack });
   sheets.push(sheet);
@@ -260,8 +348,8 @@ for (let k = 1; k < N; k++) {
 for (let k = 0; k < N - 1; k++) {
   scenes[k].scene.add(behindQuad(rts[k + 1].texture));
   const sh = shadowMaterial(SHEETS[k]);
-  sh.position.copy(STEP).multiplyScalar(k).add(new THREE.Vector3(0.1, -0.14, -GAP * 0.55));
   scenes[k + 1].stack.add(sh);
+  shadows[k] = sh;
 }
 
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
@@ -270,16 +358,38 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.28, 0.55, 0.95);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
+/* ───────────── HTML in 3D: each sheet's text lies on its front face ───────────── */
+const ui = document.getElementById('ui');
+const cssRenderer = new CSS3DRenderer({ element: ui });
+const cssScene = new THREE.Scene();
+const cssStack = new THREE.Group(); cssStack.rotation.copy(stackRot); cssScene.add(cssStack);
+const faceEls = [...document.querySelectorAll('.face[data-sheet]')];
+const cssSheets = sheets.map((_, k) => {
+  const holder = new THREE.Group();
+  const obj = new CSS3DObject(faceEls[k]);
+  obj.element.style.pointerEvents = 'none';
+  obj.scale.setScalar(PX);
+  obj.position.z = FRONT_Z + 0.002;
+  holder.add(obj); cssStack.add(holder);
+  return holder;
+});
+{ // nav + pager stay on the front slot, so they are always on the sheet you are looking at
+  const obj = new CSS3DObject(document.querySelector('.face.chrome'));
+  obj.element.style.pointerEvents = 'none';
+  obj.scale.setScalar(PX);
+  obj.position.z = FRONT_Z + 0.004;
+  cssStack.add(obj);
+}
+
 /* ───────────── sizing: keep the 1440×900 design frame centred and fully visible ───────────── */
-let frameScale = 1;
 function resize() {
   const W = window.innerWidth, H = window.innerHeight;
-  frameScale = Math.min(W / FRAME.w, H / FRAME.h);
-  const frameH = FRAME.h * frameScale;
+  const frameH = FRAME.h * Math.min(W / FRAME.w, H / FRAME.h);
   camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(FRAME.fov / 2)) * H / frameH));
   camera.aspect = W / H;
   camera.updateProjectionMatrix();
   renderer.setSize(W, H, false);
+  cssRenderer.setSize(W, H);
   const pr = renderer.getPixelRatio();
   for (let k = 1; k < N; k++) rts[k].setSize(W * pr, H * pr);
   composer.setPixelRatio(pr);
@@ -288,25 +398,96 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-/* ───────────── HTML pinned to the front sheet ───────────── */
-const pins = [...document.querySelectorAll('#ui [data-at]')].map(el => {
-  const [x, y] = el.dataset.at.split(',').map(Number);
-  return { el, right: el.dataset.align === 'right', local: new THREE.Vector3((x - 640) * PX, (380 - y) * PX, (DEPTH / 2 + BEVEL.thickness) * PX) };
+/* ───────────── page flipping (wheel, keys, swipe, nav, pager) ───────────── */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DURATION = reduceMotion ? 10 : 1500;
+function cubicBezier(x1, y1, x2, y2) {           // same curve as the current site's sheet transition
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = t => ((ax * t + bx) * t + cx) * t, Y = t => ((ay * t + by) * t + cy) * t;
+  return x => {                                  // bisection: robust for any x in [0, 1]
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (X(m) < x) lo = m; else hi = m; }
+    return Y((lo + hi) / 2);
+  };
+}
+const ease = cubicBezier(.72, 0, .16, 1);
+
+// slot of each sheet: 0 = front, 1..3 = further back, below 0 = turned away
+const slots = sheets.map((_, k) => ({ value: k, from: k, to: k, start: 0, delay: 0 }));
+let page = 0, lastFlip = -1e9;
+
+function go(n) {
+  if (n < 0 || n >= N || n === page) return;
+  const from = page; page = n; lastFlip = performance.now();
+  slots.forEach((s, k) => {
+    let delay = 0.24;                                         // stagger like the current site
+    if (page > from && k >= from && k < page) delay = (k - from) * 0.16;
+    else if (page < from && k >= page && k < from) delay = (from - 1 - k) * 0.16;
+    s.from = s.value; s.to = k - page; s.start = performance.now(); s.delay = reduceMotion ? 0 : delay * 1000;
+  });
+  updateChrome();
+}
+function step(dir) {
+  if (performance.now() - lastFlip < 1400) return;
+  go(page + dir);
+}
+function updateChrome() {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', +b.dataset.go === page));
+  document.getElementById('counter').textContent = '0' + (page + 1);
+  document.getElementById('prevBtn').disabled = page === 0;
+  document.getElementById('nextBtn').disabled = page === N - 1;
+  faceEls.forEach((el, k) => { el.classList.toggle('on', k === page); el.inert = k !== page; });
+}
+
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+document.getElementById('prevBtn').addEventListener('click', () => go(page - 1));
+document.getElementById('nextBtn').addEventListener('click', () => go(page + 1));
+window.addEventListener('wheel', e => { if (Math.abs(e.deltaY) >= 12) step(e.deltaY > 0 ? 1 : -1); }, { passive: true });
+window.addEventListener('keydown', e => {
+  if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); step(1); }
+  if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); step(-1); }
 });
-const tmp = new THREE.Vector3();
-function placeUI() {
-  const W = window.innerWidth, H = window.innerHeight;
-  for (const p of pins) {
-    tmp.copy(p.local);
-    sheets[0].localToWorld(tmp);
-    tmp.project(camera);
-    const x = (tmp.x * 0.5 + 0.5) * W, y = (-tmp.y * 0.5 + 0.5) * H;
-    p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${frameScale.toFixed(4)}) translate(${p.right ? '-100%' : '0'}, -50%)`;
+let tx = null, ty = null;
+window.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+  if (Math.abs(d) > 40) step(d < 0 ? 1 : -1);
+  tx = ty = null;
+}, { passive: true });
+
+function placeSheet(obj, v) {
+  if (v >= 0) {
+    obj.position.copy(STEP).multiplyScalar(Math.min(v, 3));
+    obj.rotation.set(0, 0, 0);
+  } else {
+    const u = Math.min(-v, 1);
+    obj.position.copy(LIFT).multiplyScalar(u);
+    obj.rotation.set(0, 0, 0.12 * u);
   }
+}
+function updateSheets(now) {
+  slots.forEach((s, k) => {
+    const p = Math.min(Math.max((now - s.start - s.delay) / DURATION, 0), 1);
+    s.value = s.from + (s.to - s.from) * ease(p);
+    const sheet = sheets[k];
+    placeSheet(sheet, s.value);
+    sheet.visible = s.value > -0.999;
+    cssSheets[k].position.copy(sheet.position);
+    cssSheets[k].rotation.copy(sheet.rotation);
+    const sh = shadows[k];
+    if (sh) {
+      sh.position.copy(sheet.position).add(SHADOW_OFFSET);
+      sh.rotation.copy(sheet.rotation);
+      sh.visible = sheet.visible;
+      sh.material.uniforms.strength.value = 0.26 * (1 - Math.min(Math.max(-s.value, 0), 1));
+    }
+  });
 }
 
 /* ───────────── motion: camera drifts with the pointer, the light slowly moves ───────────── */
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse = new THREE.Vector2(), eased = new THREE.Vector2();
 window.addEventListener('pointermove', e => {
   mouse.set(e.clientX / window.innerWidth * 2 - 1, e.clientY / window.innerHeight * 2 - 1);
@@ -323,6 +504,7 @@ function frame() {
   const envYaw = k * (Math.sin(t * 0.12) * 0.25 + eased.x * 0.35);
   const envPitch = k * (eased.y * 0.12);
   for (const s of scenes) { s.scene.environmentRotation.set(envPitch, envYaw, 0); }
+  updateSheets(performance.now());
 
   for (let i = N - 1; i >= 1; i--) {
     renderer.setRenderTarget(rts[i]);
@@ -330,10 +512,11 @@ function frame() {
   }
   renderer.setRenderTarget(null);
   composer.render();
-  placeUI();
+  cssRenderer.render(cssScene, camera);
 }
+updateChrome();
 renderer.setAnimationLoop(frame);
-requestAnimationFrame(() => { canvas.classList.add('ready'); document.getElementById('ui').classList.add('ready'); });
+requestAnimationFrame(() => { canvas.classList.add('ready'); ui.classList.add('ready'); });
 </script>
 </body>
 </html>
