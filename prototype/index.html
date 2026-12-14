@@ -183,7 +183,7 @@ try {
   throw e;
 }
 renderer.toneMapping = THREE.NeutralToneMapping;
-renderer.toneMappingExposure = 0.95;
+renderer.toneMappingExposure = 1.0;
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
 const camera = new THREE.PerspectiveCamera(FRAME.fov, 1.6, 0.1, 200);
@@ -198,23 +198,31 @@ function makeEnvironment() {
     new THREE.ShaderMaterial({
       side: THREE.BackSide,
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'varying vec3 vP; void main(){ float h = vP.y * 0.5 + 0.5; vec3 c = mix(vec3(0.03,0.03,0.035), vec3(0.5,0.51,0.53), smoothstep(0.32, 0.6, h)); c = mix(c, vec3(0.9,0.91,0.93), smoothstep(0.72, 1.0, h)); gl_FragColor = vec4(c, 1.0); }'
+      fragmentShader: 'varying vec3 vP; void main(){ float h = vP.y * 0.5 + 0.5; vec3 c = mix(vec3(0.16,0.16,0.17), vec3(0.74,0.75,0.77), smoothstep(0.08, 0.42, h)); c = mix(c, vec3(0.92,0.93,0.95), smoothstep(0.62, 1.0, h)); gl_FragColor = vec4(c, 1.0); }'
     })
   );
   env.add(room);
-  const panel = (w, h, power, pos, tilt = 0) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power * 1.02), side: THREE.DoubleSide }));
-    m.position.copy(pos); m.lookAt(0, 0, 0); m.rotateZ(tilt); env.add(m);
+  // round lamps with a soft edge: their reflections are shaped spots, not bands
+  const lamp = (radius, power, pos, stretch = 1) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(radius, 48), new THREE.ShaderMaterial({
+      uniforms: { power: { value: power } },
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform float power; varying vec2 vP; void main(){ float r = length(vP) / ${radius.toFixed(2)}; float f = 1.0 - smoothstep(0.35, 1.0, r); gl_FragColor = vec4(vec3(power * f * f), 1.0); }`,
+      side: THREE.DoubleSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    m.position.copy(pos); m.lookAt(0, 0, 0); m.scale.set(1, stretch, 1); env.add(m);
   };
-  panel(40, 12, 1.6, new THREE.Vector3(0, 30, 4));                    // big overhead softbox
-  panel(2.6, 60, 9, new THREE.Vector3(-12, 2, 24), -0.55);            // slanted strips behind the viewer → diagonal streaks on the faces
-  panel(0.8, 60, 10, new THREE.Vector3(-7, 2, 25), -0.55);
-  panel(4.0, 60, 5, new THREE.Vector3(9, 2, 23), -0.55);
-  panel(0.6, 60, 9, new THREE.Vector3(13, 2, 22), -0.55);
-  panel(3, 40, 8, new THREE.Vector3(-30, 6, -4));                     // side windows → bright rims on the cut walls
-  panel(3, 40, 5, new THREE.Vector3(30, 6, -8));
-  panel(26, 9, 3.2, new THREE.Vector3(-8, 14, -26));                  // bright patch high behind the sheets (seen in the walls)
-  panel(5, 30, 6, new THREE.Vector3(10, 0, -28));
+  const strip = (w, h, power, pos) => {                                // dim side windows → thin rims on the cut walls
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(power, power, power), side: THREE.DoubleSide }));
+    m.position.copy(pos); m.lookAt(0, 0, 0); env.add(m);
+  };
+  lamp(14, 1.3, new THREE.Vector3(0, 30, 4));                          // big overhead softbox
+  lamp(4.5, 4.5, new THREE.Vector3(-14, 10, 22), 1.3);                 // key lamp up left, behind the viewer
+  lamp(2.2, 3.5, new THREE.Vector3(9, 6, 24));                         // small lamp on the right
+  strip(2, 34, 3.5, new THREE.Vector3(-30, 6, -4));
+  strip(2, 34, 2.5, new THREE.Vector3(30, 6, -8));
+  lamp(9, 2.2, new THREE.Vector3(-8, 14, -26), 0.6);                   // glow high behind the sheets (seen in the walls)
+  lamp(3.5, 3.0, new THREE.Vector3(10, 2, -28));
   const pmrem = new THREE.PMREMGenerator(renderer);
   const tex = pmrem.fromScene(env, 0.02).texture;
   pmrem.dispose();
@@ -231,22 +239,23 @@ function backdropTexture() {
   g.fillStyle = base; g.fillRect(0, 0, 2048, 1280);
   g.filter = 'blur(60px)';
   const glow = (x, y, r, a) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(255,255,255,${a})`); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(0, 0, 2048, 1280); };
-  glow(520, 300, 700, 0.9);
-  glow(1500, 520, 520, 0.7);
-  g.filter = 'blur(28px)';
-  const bar = (x, w, a, skew) => { g.save(); g.translate(x, 0); g.transform(1, 0, skew, 1, 0, 0); g.fillStyle = `rgba(255,255,255,${a})`; g.fillRect(0, -100, w, 1500); g.restore(); };
-  bar(300, 70, 0.75, -0.08); bar(470, 26, 0.6, -0.08); bar(980, 110, 0.55, -0.05); bar(1180, 34, 0.7, -0.05); bar(1640, 90, 0.6, -0.03); bar(1800, 20, 0.7, -0.03);
+  glow(520, 300, 700, 0.55);
+  glow(1500, 520, 520, 0.4);
+  g.filter = 'blur(36px)';
+  const pool = (x, y, rx, ry, rot, a) => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, ry / rx);
+    const rg = g.createRadialGradient(0, 0, 0, 0, 0, rx); rg.addColorStop(0, `rgba(255,255,255,${a})`); rg.addColorStop(0.7, `rgba(255,255,255,${a * 0.8})`); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore(); };
+  pool(760, 420, 150, 120, -0.3, 0.45);       // small soft light pools on the wall
+  pool(1420, 700, 120, 96, -0.3, 0.4);
+  pool(1780, 330, 80, 64, -0.3, 0.4);
   g.filter = 'blur(90px)';
-  g.fillStyle = 'rgba(80,80,82,0.28)'; g.fillRect(900, 1000, 1300, 400);
+  g.fillStyle = 'rgba(80,80,82,0.16)'; g.fillRect(900, 1000, 1300, 400);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
 /* ───────────── sheet geometry: SVG outline with letters cut out → extruded, bevelled slab ───────────── */
 function sheetGeometry(d) {
-  // slightly rounder corners than the flat design
-  d = d.replace(/^M16 0H1264A16 16 0 0 1 1280 16V744A16 16 0 0 1 1264 760H16A16 16 0 0 1 0 744V16A16 16 0 0 1 16 0Z/,
-    'M26 0H1254A26 26 0 0 1 1280 26V734A26 26 0 0 1 1254 760H26A26 26 0 0 1 0 734V26A26 26 0 0 1 26 0Z');
   const path = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="${d}"/></svg>`).paths[0];
   const shapes = SVGLoader.createShapes(path);
   let geo = new THREE.ExtrudeGeometry(shapes, {
@@ -269,7 +278,7 @@ function sheetGeometry(d) {
 const faceMat = new THREE.MeshPhysicalMaterial({
   color: 0xf4f5f6, transmission: 0.92, roughness: 0.45, thickness: 0.5, ior: 1.5,
   attenuationColor: new THREE.Color(0xe9edf0), attenuationDistance: 3,
-  clearcoat: 1, clearcoatRoughness: 0.06,      // thin polished skin over the frosted body → crisp light streaks
+  clearcoat: 1, clearcoatRoughness: 0.16,      // thin polished skin over the frosted body → crisp light streaks
   specularIntensity: 1, envMapIntensity: 1.1
 });
 const wallMat = new THREE.MeshPhysicalMaterial({
@@ -277,6 +286,67 @@ const wallMat = new THREE.MeshPhysicalMaterial({
   attenuationColor: new THREE.Color(0xd5dce0), attenuationDistance: 1.1,
   specularIntensity: 1, envMapIntensity: 1.6
 });
+
+/* spotlights: soft-edged pools of light on the sheets. Drawn as an additive layer on the same geometry,
+   so light falls on the faces and on the walls facing it. A sheet further back only gets the light that
+   came through the sheet in front: dimmed through the glass, full strength through the cut letters,
+   which projects the letter shapes onto it. */
+const SPOTS = [
+  { pos: new THREE.Vector3(-6.5, 7, 16), target: new THREE.Vector3(-2.6, 1.3, 0),  outer: 10, inner: 3.5, power: 0.3 },
+  { pos: new THREE.Vector3(1.5, 6, 17),  target: new THREE.Vector3(3.8, -2.1, -1), outer: 6.5, inner: 2.5, power: 0.2 },
+];
+const MASK_PAD = 80, MASK_SCALE = 0.5;
+function sheetMask(d, blurPx) {           // alpha = solid glass, transparent = letters and outside
+  const c = document.createElement('canvas');
+  c.width = (1280 + MASK_PAD * 2) * MASK_SCALE; c.height = (760 + MASK_PAD * 2) * MASK_SCALE;
+  const g = c.getContext('2d');
+  g.filter = `blur(${blurPx * MASK_SCALE}px)`; g.scale(MASK_SCALE, MASK_SCALE); g.translate(MASK_PAD, MASK_PAD);
+  g.fill(new Path2D(d), 'evenodd');
+  return new THREE.CanvasTexture(c);
+}
+const spotShared = {
+  spotPos: { value: SPOTS.map(s => s.pos.clone()) },
+  spotDir: { value: SPOTS.map(s => s.target.clone().sub(s.pos).normalize()) },
+  spotCone: { value: SPOTS.map(s => new THREE.Vector3(Math.cos(THREE.MathUtils.degToRad(s.outer)), Math.cos(THREE.MathUtils.degToRad(s.inner)), s.power)) },
+};
+function spotMaterial(occluderPath) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      ...spotShared,
+      occMask: { value: occluderPath ? sheetMask(occluderPath, 4) : null },
+      occInv: { value: new THREE.Matrix4() },
+      occOn: { value: 0 },
+    },
+    vertexShader: `varying vec3 vW; varying vec3 vN;
+      void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 spotPos[${SPOTS.length}]; uniform vec3 spotDir[${SPOTS.length}]; uniform vec3 spotCone[${SPOTS.length}];
+      uniform sampler2D occMask; uniform mat4 occInv; uniform float occOn;
+      varying vec3 vW; varying vec3 vN;
+      float through(vec3 P) {                       // how much of the light from P reaches this point past the sheet in front
+        if (occOn < 0.5) return 1.0;
+        vec3 p = (occInv * vec4(P, 1.0)).xyz, w = (occInv * vec4(vW, 1.0)).xyz;
+        if (p.z * w.z >= 0.0) return 1.0;           // the sheet in front is not between the light and this point
+        vec3 h = mix(p, w, p.z / (p.z - w.z));
+        vec2 px = vec2(h.x / ${PX} + 640.0, 380.0 - h.y / ${PX}) + ${MASK_PAD.toFixed(1)};
+        vec2 uv = vec2(px.x / ${(1280 + MASK_PAD * 2).toFixed(1)}, 1.0 - px.y / ${(760 + MASK_PAD * 2).toFixed(1)});
+        float solid = texture2D(occMask, uv).a;
+        return mix(1.0, 0.22, solid);
+      }
+      void main(){
+        vec3 n = normalize(vN); vec3 c = vec3(0.0);
+        for (int i = 0; i < ${SPOTS.length}; i++) {
+          vec3 L = normalize(spotPos[i] - vW);
+          float cone = smoothstep(spotCone[i].x, spotCone[i].y, dot(-L, spotDir[i]));
+          if (cone <= 0.0) continue;
+          float ndl = max(dot(n, L), 0.0);
+          c += vec3(1.0, 0.985, 0.96) * spotCone[i].z * cone * (0.3 + 0.7 * ndl) * through(spotPos[i]);
+        }
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4
+  });
+}
 
 /* soft shadow a sheet casts on what is behind it (letters let light through) */
 function shadowMaterial(d) {
@@ -330,7 +400,11 @@ for (let k = 0; k < N; k++) {
   const scene = new THREE.Scene();
   scene.environment = envMap;
   const stack = new THREE.Group(); stack.rotation.copy(stackRot); scene.add(stack);
-  const sheet = new THREE.Mesh(sheetGeometry(SHEETS[k]), [faceMat, wallMat]);
+  const geo = sheetGeometry(SHEETS[k]);
+  const sheet = new THREE.Mesh(geo, [faceMat, wallMat]);
+  const lit = new THREE.Mesh(geo, spotMaterial(k > 0 ? SHEETS[k - 1] : null)); lit.renderOrder = 10;
+  sheet.add(lit);
+  sheet.userData.lit = lit;
   stack.add(sheet);
   scenes.push({ scene, stack });
   sheets.push(sheet);
@@ -505,6 +579,12 @@ function frame() {
   const envPitch = k * (eased.y * 0.12);
   for (const s of scenes) { s.scene.environmentRotation.set(envPitch, envYaw, 0); }
   updateSheets(performance.now());
+  for (const s of scenes) s.scene.updateMatrixWorld();
+  for (let i = 1; i < N; i++) {           // the spot light on sheet i passes through sheet i - 1
+    const u = sheets[i].userData.lit.material.uniforms;
+    u.occInv.value.copy(sheets[i - 1].matrixWorld).invert();
+    u.occOn.value = sheets[i - 1].visible ? 1 : 0;
+  }
 
   for (let i = N - 1; i >= 1; i--) {
     renderer.setRenderTarget(rts[i]);
